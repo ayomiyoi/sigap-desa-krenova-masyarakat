@@ -11,8 +11,11 @@
     <x-mesh-bg />
 
     <div class="min-h-screen flex">
-        {{-- Sidebar Frosted Glass Persisten (272px / collapsed 80px) --}}
-        @persist('dashboard-sidebar')
+        @if (View::hasSection('sidebar'))
+            @yield('sidebar')
+        @else
+            {{-- Sidebar Frosted Glass Persisten (272px / collapsed 80px) --}}
+            @persist('dashboard-sidebar')
         <div
             x-data="{
                 sidebarCollapsed: false,
@@ -157,6 +160,7 @@
             </aside>
         </div>
         @endpersist
+        @endif
 
         {{-- Kolom Konten Utama --}}
         <div class="flex-1 min-w-0 flex flex-col">
