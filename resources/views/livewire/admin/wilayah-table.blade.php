@@ -23,8 +23,8 @@
             </select>
         </div>
 
-        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus">
-            Tambah Wilayah
+        <x-button :href="route('admin.wilayah.create')" variant="primary" size="md" icon="plus">
+            Tambah Wilayah (Studio Peta)
         </x-button>
     </div>
 
@@ -56,7 +56,7 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-2">
-                                        <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil">Edit</x-button>
+                                        <x-button :href="route('admin.wilayah.edit', $item)" variant="outline" size="sm" icon="map-pin">Edit Peta</x-button>
                                         <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10 hover:text-danger">Hapus</x-button>
                                     </div>
                                 </td>
@@ -75,7 +75,7 @@
                         </div>
                         <p class="text-xs text-ink-soft">Induk: {{ $item->parent?->nama ?? '-' }} · Kode: {{ $item->kode ?? '-' }}</p>
                         <div class="flex items-center gap-2 pt-1">
-                            <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" class="flex-1">Edit</x-button>
+                            <x-button :href="route('admin.wilayah.edit', $item)" variant="outline" size="sm" class="flex-1">Edit Peta</x-button>
                             <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger">Hapus</x-button>
                         </div>
                     </div>
