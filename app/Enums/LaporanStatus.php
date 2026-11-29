@@ -15,6 +15,7 @@ enum LaporanStatus: string
     case DALAM_PROSES = 'dalam_proses';
     case SELESAI_RT = 'selesai_rt';
     case DIVALIDASI_KADES = 'divalidasi_kades';
+    case DITOLAK_KADES = 'ditolak_kades';
     case DITINJAU_ULANG = 'ditinjau_ulang';
     case ARSIP = 'arsip';
 
@@ -32,6 +33,7 @@ enum LaporanStatus: string
             self::DALAM_PROSES => 'Dalam Proses',
             self::SELESAI_RT => 'Selesai oleh RT',
             self::DIVALIDASI_KADES => 'Divalidasi Kepala Desa',
+            self::DITOLAK_KADES => 'Ditolak Kepala Desa',
             self::DITINJAU_ULANG => 'Ditinjau Ulang',
             self::ARSIP => 'Diarsipkan',
         };

@@ -39,6 +39,11 @@ class Laporan extends Model
         'status',
         'catatan_rt',
         'catatan_kades',
+        'instruksi_penanggung_jawab',
+        'instruksi_target_selesai',
+        'alasan_peninjauan',
+        'bukti_peninjauan',
+        'catatan_validasi',
     ];
 
     /**
@@ -58,6 +63,7 @@ class Laporan extends Model
             'status' => LaporanStatus::class,
             'latitude' => 'float',
             'longitude' => 'float',
+            'instruksi_target_selesai' => 'date',
         ];
     }
 

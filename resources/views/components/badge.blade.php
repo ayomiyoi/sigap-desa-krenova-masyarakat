@@ -15,7 +15,7 @@
         $resolvedTone = match ($status) {
             LaporanStatus::BARU, LaporanStatus::DITINJAU_ULANG => 'warning',
             LaporanStatus::DIVERIFIKASI_RT, LaporanStatus::SELESAI_RT, LaporanStatus::DIVALIDASI_KADES => 'success',
-            LaporanStatus::DITOLAK_RT => 'danger',
+            LaporanStatus::DITOLAK_RT, LaporanStatus::DITOLAK_KADES => 'danger',
             LaporanStatus::DIAJUKAN_KE_KADES, LaporanStatus::DIINSTRUKSIKAN, LaporanStatus::DALAM_PROSES => 'info',
             LaporanStatus::ARSIP => 'neutral',
         };
