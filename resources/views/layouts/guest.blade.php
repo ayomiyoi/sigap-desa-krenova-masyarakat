@@ -7,7 +7,7 @@
 <body class="min-h-screen bg-canvas text-ink antialiased flex flex-col justify-center py-10 px-4 sm:px-6 selection:bg-primary-light selection:text-primary">
     <x-mesh-bg />
 
-    <div class="w-full max-w-md mx-auto">
+    <div class="relative z-10 w-full max-w-md mx-auto">
         <div class="flex flex-col items-center text-center mb-6" data-gsap="fade-up">
             <a href="{{ route('home') }}" class="inline-flex">
                 <x-logo variant="primary" size="lg" />

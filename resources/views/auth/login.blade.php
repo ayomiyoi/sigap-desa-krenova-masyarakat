@@ -10,9 +10,12 @@
     </div>
 
     {{-- Google OAuth Login --}}
+    @php
+        $googleConfigured = filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
+    @endphp
     <a
         href="{{ route('auth.google') }}"
-        class="w-full h-11 px-5 rounded-full bg-white/95 ring-1 ring-primary/[0.12] shadow-soft hover:-translate-y-0.5 hover:shadow-lift text-sm font-semibold text-ink inline-flex items-center justify-center gap-2.5 transition-all duration-200"
+        class="relative z-10 cursor-pointer w-full h-11 px-5 rounded-full bg-white/95 ring-1 ring-primary/[0.12] shadow-soft hover:-translate-y-0.5 hover:shadow-lift text-sm font-semibold text-ink inline-flex items-center justify-center gap-2.5 transition-all duration-200"
     >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
@@ -22,6 +25,11 @@
         </svg>
         <span>Masuk dengan Google</span>
     </a>
+    @if (! $googleConfigured)
+        <p class="mt-2 text-[11px] text-warning font-medium text-center">
+            Google OAuth belum dikonfigurasi pada server (.env <code>GOOGLE_CLIENT_ID</code> kosong).
+        </p>
+    @endif
 
     <div class="relative my-6">
         <div class="absolute inset-0 flex items-center">

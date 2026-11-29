@@ -97,10 +97,10 @@ class AuthAndRoleTest extends TestCase
         config()->set('services.google.client_id', null);
         config()->set('services.google.client_secret', null);
 
-        $response = $this->get(route('auth.google'));
+        $response = $this->followingRedirects()->get(route('auth.google'));
 
-        $response->assertRedirect(route('login'));
-        $response->assertSessionHas('error');
+        $response->assertOk();
+        $response->assertSee('Login Google belum dikonfigurasi', false);
     }
 
     public function test_google_redirect_points_to_oauth_provider(): void
