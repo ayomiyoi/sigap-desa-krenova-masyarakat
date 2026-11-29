@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BeritaRequest;
 use App\Models\Berita;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -25,16 +25,9 @@ class BeritaController extends Controller
         return view('admin.berita.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(BeritaRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'judul' => ['required', 'string', 'max:200'],
-            'ringkasan' => ['nullable', 'string', 'max:255'],
-            'isi' => ['required', 'string'],
-            'tipe' => ['required', 'in:berita,pengumuman,agenda'],
-            'published_at' => ['nullable', 'date'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $data = $request->validated();
 
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
@@ -59,16 +52,9 @@ class BeritaController extends Controller
         return view('admin.berita.edit', compact('berita'));
     }
 
-    public function update(Request $request, Berita $berita): RedirectResponse
+    public function update(BeritaRequest $request, Berita $berita): RedirectResponse
     {
-        $data = $request->validate([
-            'judul' => ['required', 'string', 'max:200'],
-            'ringkasan' => ['nullable', 'string', 'max:255'],
-            'isi' => ['required', 'string'],
-            'tipe' => ['required', 'in:berita,pengumuman,agenda'],
-            'published_at' => ['nullable', 'date'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $data = $request->validated();
 
         $oldFoto = $berita->foto;
 

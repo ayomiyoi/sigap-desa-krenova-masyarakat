@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Admin;
 
+use App\Http\Requests\Admin\WilayahRequest;
 use App\Livewire\Concerns\WithSigapAlerts;
 use App\Models\Wilayah;
 use Illuminate\Contracts\View\View;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -65,25 +65,7 @@ class WilayahTable extends Component
 
     public function save(): void
     {
-        $validated = $this->validate([
-            'tipe' => ['required', 'in:desa,dusun,rw,rt'],
-            'nama' => ['required', 'string', 'max:100'],
-            'parent_id' => array_filter([
-                'nullable',
-                'exists:wilayah,id',
-                $this->editingId ? Rule::notIn([$this->editingId]) : null,
-            ]),
-            'kode' => ['nullable', 'string', 'max:32', Rule::unique('wilayah', 'kode')->ignore($this->editingId)],
-            'geojson' => [
-                'nullable',
-                'json',
-                function (string $attribute, mixed $value, callable $fail): void {
-                    if (filled($value) && Wilayah::extractValidPolygonGeometry((string) $value) === null) {
-                        $fail('GeoJSON harus bertipe Polygon atau MultiPolygon dengan koordinat valid.');
-                    }
-                },
-            ],
-        ]);
+        $validated = $this->validate(WilayahRequest::baseRules($this->editingId));
 
         $payload = [
             'tipe' => $validated['tipe'],

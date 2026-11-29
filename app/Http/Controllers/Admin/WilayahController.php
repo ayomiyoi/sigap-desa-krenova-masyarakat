@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\WilayahRequest;
 use App\Models\Wilayah;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class WilayahController extends Controller
@@ -25,23 +24,9 @@ class WilayahController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(WilayahRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'tipe' => ['required', 'in:desa,dusun,rw,rt'],
-            'nama' => ['required', 'string', 'max:100'],
-            'parent_id' => ['nullable', 'exists:wilayah,id'],
-            'kode' => ['nullable', 'string', 'max:32', 'unique:wilayah,kode'],
-            'geojson' => [
-                'nullable',
-                'json',
-                function (string $attribute, mixed $value, callable $fail): void {
-                    if (filled($value) && Wilayah::extractValidPolygonGeometry((string) $value) === null) {
-                        $fail('GeoJSON harus bertipe Polygon atau MultiPolygon.');
-                    }
-                },
-            ],
-        ]);
+        $data = $request->validated();
 
         if (isset($data['geojson']) && is_string($data['geojson'])) {
             $data['geojson'] = Wilayah::extractValidPolygonGeometry($data['geojson']);
@@ -61,23 +46,9 @@ class WilayahController extends Controller
         ]);
     }
 
-    public function update(Request $request, Wilayah $wilayah): RedirectResponse
+    public function update(WilayahRequest $request, Wilayah $wilayah): RedirectResponse
     {
-        $data = $request->validate([
-            'tipe' => ['required', 'in:desa,dusun,rw,rt'],
-            'nama' => ['required', 'string', 'max:100'],
-            'parent_id' => ['nullable', 'exists:wilayah,id', Rule::notIn([$wilayah->id])],
-            'kode' => ['nullable', 'string', 'max:32', Rule::unique('wilayah', 'kode')->ignore($wilayah->id)],
-            'geojson' => [
-                'nullable',
-                'json',
-                function (string $attribute, mixed $value, callable $fail): void {
-                    if (filled($value) && Wilayah::extractValidPolygonGeometry((string) $value) === null) {
-                        $fail('GeoJSON harus bertipe Polygon atau MultiPolygon.');
-                    }
-                },
-            ],
-        ]);
+        $data = $request->validated();
 
         if (isset($data['geojson']) && is_string($data['geojson'])) {
             $data['geojson'] = Wilayah::extractValidPolygonGeometry($data['geojson']);

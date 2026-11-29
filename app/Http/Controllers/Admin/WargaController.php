@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exports\WargaExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\WargaRequest;
 use App\Imports\WargaImport;
 use App\Models\Keluarga;
 use App\Models\MutasiWarga;
@@ -13,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -33,9 +33,10 @@ class WargaController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(WargaRequest $request): RedirectResponse
     {
-        $data = $this->validateWarga($request);
+        $this->authorize('create', Warga::class);
+        $data = $request->validated();
         Warga::create($data);
 
         return redirect()
@@ -45,8 +46,9 @@ class WargaController extends Controller
 
     public function show(Warga $warga): View
     {
+        $this->authorize('view', $warga);
         $warga->load(['rt', 'keluarga', 'mutasi.user']);
-        $canViewFullNik = Auth::user()?->hasAnyRole(['admin', 'kepala_desa']) ?? false;
+        $canViewFullNik = Auth::user()?->can('viewFullNik', $warga) ?? false;
 
         if ($canViewFullNik) {
             Log::info('Akses detail NIK lengkap warga', [
@@ -76,9 +78,10 @@ class WargaController extends Controller
         ]);
     }
 
-    public function update(Request $request, Warga $warga): RedirectResponse
+    public function update(WargaRequest $request, Warga $warga): RedirectResponse
     {
-        $data = $this->validateWarga($request, $warga->id);
+        $this->authorize('update', $warga);
+        $data = $request->validated();
         $warga->update($data);
 
         return redirect()
@@ -88,6 +91,7 @@ class WargaController extends Controller
 
     public function destroy(Warga $warga): RedirectResponse
     {
+        $this->authorize('delete', $warga);
         $nama = $warga->nama_lengkap;
         $warga->delete();
 
@@ -173,42 +177,5 @@ class WargaController extends Controller
         $filename = $fullNik ? 'data-warga-lengkap.xlsx' : 'data-warga-masked.xlsx';
 
         return Excel::download(new WargaExport($fullNik, $rtId, $status), $filename);
-    }
-
-    /**
-     * Validasi atribut warga termasuk keunikan NIK melalui SHA-256 hash.
-     *
-     * @return array<string, mixed>
-     */
-    private function validateWarga(Request $request, ?int $ignoreId = null): array
-    {
-        return $request->validate([
-            'nik' => [
-                'required',
-                'digits:16',
-                function (string $attribute, mixed $value, callable $fail) use ($ignoreId): void {
-                    $exists = Warga::query()
-                        ->where('nik_hash', hash('sha256', (string) $value))
-                        ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
-                        ->exists();
-
-                    if ($exists) {
-                        $fail('NIK tersebut sudah terdaftar.');
-                    }
-                },
-            ],
-            'nama_lengkap' => ['required', 'string', 'max:255'],
-            'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
-            'tanggal_lahir' => ['required', 'date'],
-            'tempat_lahir' => ['nullable', 'string', 'max:100'],
-            'agama' => ['nullable', 'string', 'max:32'],
-            'pekerjaan' => ['nullable', 'string', 'max:64'],
-            'status_keluarga' => ['required', Rule::in(['kepala_keluarga', 'istri', 'anak', 'lainnya'])],
-            'status_kependudukan' => ['sometimes', Rule::in(['aktif', 'wafat', 'pindah'])],
-            'rt_id' => ['nullable', 'exists:wilayah,id'],
-            'keluarga_id' => ['nullable', 'exists:keluarga,id'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
-            'alamat' => ['nullable', 'string'],
-        ]);
     }
 }

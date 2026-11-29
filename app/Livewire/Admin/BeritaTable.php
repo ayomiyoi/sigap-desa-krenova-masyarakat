@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Http\Requests\Admin\BeritaRequest;
 use App\Livewire\Concerns\WithSigapAlerts;
 use App\Models\Berita;
 use Illuminate\Contracts\View\View;
@@ -83,14 +84,7 @@ class BeritaTable extends Component
 
     public function save(): void
     {
-        $validated = $this->validate([
-            'judul' => ['required', 'string', 'max:200'],
-            'tipe' => ['required', 'in:berita,pengumuman,agenda'],
-            'published_at' => ['nullable', 'date'],
-            'ringkasan' => ['nullable', 'string', 'max:255'],
-            'isi' => ['required', 'string'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $validated = $this->validate(BeritaRequest::baseRules());
 
         $payload = [
             'judul' => $validated['judul'],

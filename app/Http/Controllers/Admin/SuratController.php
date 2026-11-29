@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\SuratStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SuratRequest;
 use App\Models\JenisSurat;
 use App\Models\Surat;
 use App\Models\Wilayah;
 use App\Services\SuratService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -22,8 +22,9 @@ class SuratController extends Controller
     /**
      * Tampilkan arsip pengajuan dan penerbitan surat (read-only bagi Admin).
      */
-    public function index(Request $request): View
+    public function index(SuratRequest $request): View
     {
+        $this->authorize('viewAny', Surat::class);
         $surat = Surat::query()
             ->with(['user', 'jenis', 'rt'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
@@ -46,6 +47,7 @@ class SuratController extends Controller
      */
     public function show(Surat $surat): View
     {
+        $this->authorize('view', $surat);
         $surat->load(['user.warga', 'jenis', 'rt']);
 
         return view('admin.surat.show', [
@@ -58,6 +60,8 @@ class SuratController extends Controller
      */
     public function preview(Surat $surat): Response
     {
+        $this->authorize('view', $surat);
+
         return $this->suratService->renderPreview($surat);
     }
 
@@ -66,6 +70,7 @@ class SuratController extends Controller
      */
     public function generate(Surat $surat): RedirectResponse
     {
+        $this->authorize('generatePdf', $surat);
         $path = $this->suratService->generatePdf($surat);
 
         return redirect()
@@ -78,6 +83,7 @@ class SuratController extends Controller
      */
     public function download(Surat $surat): StreamedResponse
     {
+        $this->authorize('download', $surat);
         abort_if(
             blank($surat->file_pdf) || ! Storage::disk('public')->exists($surat->file_pdf),
             404,

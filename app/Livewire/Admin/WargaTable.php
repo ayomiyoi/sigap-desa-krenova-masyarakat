@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Http\Requests\Admin\WargaRequest;
 use App\Livewire\Concerns\WithSigapAlerts;
 use App\Models\Keluarga;
 use App\Models\MutasiWarga;
@@ -183,36 +184,7 @@ class WargaTable extends Component
 
     public function save(): void
     {
-        $editingId = $this->editingId;
-
-        $validated = $this->validate([
-            'nik' => [
-                'required',
-                'digits:16',
-                function (string $attribute, mixed $value, callable $fail) use ($editingId): void {
-                    $exists = Warga::query()
-                        ->where('nik_hash', hash('sha256', (string) $value))
-                        ->when($editingId !== null, fn ($q) => $q->where('id', '!=', $editingId))
-                        ->exists();
-
-                    if ($exists) {
-                        $fail('NIK tersebut sudah terdaftar.');
-                    }
-                },
-            ],
-            'nama_lengkap' => ['required', 'string', 'max:255'],
-            'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
-            'tanggal_lahir' => ['required', 'date'],
-            'tempat_lahir' => ['nullable', 'string', 'max:100'],
-            'agama' => ['nullable', 'string', 'max:32'],
-            'pekerjaan' => ['nullable', 'string', 'max:64'],
-            'status_keluarga' => ['required', Rule::in(['kepala_keluarga', 'istri', 'anak', 'lainnya'])],
-            'status_kependudukan' => ['required', Rule::in(['aktif', 'wafat', 'pindah'])],
-            'rt_id' => ['nullable', 'exists:wilayah,id'],
-            'keluarga_id' => ['nullable', 'exists:keluarga,id'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
-            'alamat' => ['nullable', 'string'],
-        ]);
+        $validated = $this->validate(WargaRequest::baseRules($this->editingId));
 
         $payload = [
             'nik' => $validated['nik'],

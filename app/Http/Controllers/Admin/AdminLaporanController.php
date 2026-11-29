@@ -17,6 +17,7 @@ class AdminLaporanController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Laporan::class);
         $laporan = Laporan::query()
             ->with(['kategori', 'rt'])
             ->when($request->filled('rt_id'), fn ($q) => $q->where('rt_id', $request->integer('rt_id')))

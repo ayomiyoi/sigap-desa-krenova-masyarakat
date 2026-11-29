@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Http\Requests\Admin\UserRequest;
 use App\Livewire\Concerns\WithSigapAlerts;
 use App\Models\User;
 use App\Models\Wilayah;
@@ -10,7 +11,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -116,16 +116,11 @@ class UserTable extends Component
 
     public function save(): void
     {
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($this->editingId)],
-            'no_hp' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', 'exists:roles,name'],
-            'rt_id' => ['nullable', 'exists:wilayah,id'],
-            'password' => [$this->editingId ? 'nullable' : 'required', 'string', 'min:8'],
-            'is_active' => ['boolean'],
-            'ttdFile' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:1024'],
-        ]);
+        $baseRules = UserRequest::baseRules($this->editingId, (bool) $this->editingId);
+        $baseRules['is_active'] = ['boolean'];
+        $baseRules['ttdFile'] = ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:1024'];
+
+        $validated = $this->validate($baseRules);
 
         $allowsTtd = in_array($validated['role'], ['kepala_desa', 'admin'], true);
 
