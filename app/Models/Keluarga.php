@@ -51,4 +51,14 @@ class Keluarga extends Model
     {
         return $this->belongsTo(Wilayah::class, 'rt_id');
     }
+
+    public function getMaskedNoKkAttribute(): string
+    {
+        $noKk = (string) ($this->no_kk ?? '');
+        if ($noKk === '') {
+            return '•••• •••• ••••';
+        }
+
+        return '•••• •••• '.substr($noKk, -4);
+    }
 }

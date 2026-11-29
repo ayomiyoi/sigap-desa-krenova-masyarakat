@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Warga extends Model
 {
@@ -22,8 +24,17 @@ class Warga extends Model
         'agama',
         'pekerjaan',
         'status_keluarga',
+        'status_kependudukan',
         'alamat',
         'no_hp',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status_keluarga' => 'kepala_keluarga',
+        'status_kependudukan' => 'aktif',
     ];
 
     protected $hidden = [
@@ -65,5 +76,25 @@ class Warga extends Model
     public function rt(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'rt_id');
+    }
+
+    public function mutasi(): HasMany
+    {
+        return $this->hasMany(MutasiWarga::class, 'warga_id')->latest('tanggal');
+    }
+
+    public function scopeAktif(Builder $query): Builder
+    {
+        return $query->where('status_kependudukan', 'aktif');
+    }
+
+    public function getMaskedNikAttribute(): string
+    {
+        $nik = (string) ($this->nik ?? '');
+        if ($nik === '') {
+            return '•••• •••• ••••';
+        }
+
+        return '•••• •••• '.substr($nik, -4);
     }
 }

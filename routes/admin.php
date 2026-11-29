@@ -4,9 +4,12 @@ use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\KategoriLaporanController;
+use App\Http\Controllers\Admin\KeluargaController;
+use App\Http\Controllers\Admin\MasyarakatController;
 use App\Http\Controllers\Admin\PengaturanDesaController;
 use App\Http\Controllers\Admin\SuratController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WargaController;
 use App\Http\Controllers\Admin\WilayahController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,4 +35,12 @@ Route::prefix('admin')
         Route::get('surat/{surat}/preview', [SuratController::class, 'preview'])->name('surat.preview');
         Route::post('surat/{surat}/generate', [SuratController::class, 'generate'])->name('surat.generate');
         Route::get('surat/{surat}/download', [SuratController::class, 'download'])->name('surat.download');
+
+        Route::get('masyarakat', [MasyarakatController::class, 'index'])->name('masyarakat.index');
+        Route::get('masyarakat/validasi', [MasyarakatController::class, 'validasi'])->name('masyarakat.validasi');
+        Route::post('masyarakat/warga/import', [WargaController::class, 'import'])->name('masyarakat.warga.import');
+        Route::get('masyarakat/warga/export', [WargaController::class, 'export'])->name('masyarakat.warga.export');
+        Route::post('masyarakat/warga/{warga}/mutasi', [WargaController::class, 'storeMutasi'])->name('masyarakat.warga.mutasi');
+        Route::resource('masyarakat/warga', WargaController::class)->names('masyarakat.warga');
+        Route::resource('masyarakat/keluarga', KeluargaController::class)->names('masyarakat.keluarga');
     });

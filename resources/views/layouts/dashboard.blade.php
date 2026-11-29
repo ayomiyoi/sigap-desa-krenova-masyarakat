@@ -86,6 +86,7 @@
                         ],
                         'MASTER DATA' => [
                             ['label' => 'Pengguna & Role', 'href' => route('admin.users.index'), 'prefix' => '/admin/users', 'exact' => false, 'icon' => 'users'],
+                            ['label' => 'Data Masyarakat', 'href' => route('admin.masyarakat.index'), 'prefix' => '/admin/masyarakat', 'exact' => false, 'icon' => 'contact'],
                             ['label' => 'Wilayah & GIS', 'href' => route('admin.wilayah.index'), 'prefix' => '/admin/wilayah', 'exact' => false, 'icon' => 'map-pin'],
                             ['label' => 'Kategori Laporan', 'href' => route('admin.kategori-laporan.index'), 'prefix' => '/admin/kategori-laporan', 'exact' => false, 'icon' => 'clipboard-list'],
                             ['label' => 'Jenis Surat', 'href' => route('admin.jenis-surat.index'), 'prefix' => '/admin/jenis-surat', 'exact' => false, 'icon' => 'file-text'],
