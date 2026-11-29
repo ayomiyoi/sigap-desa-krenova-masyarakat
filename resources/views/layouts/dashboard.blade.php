@@ -90,6 +90,8 @@
                             ['label' => 'Wilayah & GIS', 'href' => route('admin.wilayah.index'), 'prefix' => '/admin/wilayah', 'exact' => false, 'icon' => 'map-pin'],
                             ['label' => 'Kategori Laporan', 'href' => route('admin.kategori-laporan.index'), 'prefix' => '/admin/kategori-laporan', 'exact' => false, 'icon' => 'clipboard-list'],
                             ['label' => 'Jenis Surat', 'href' => route('admin.jenis-surat.index'), 'prefix' => '/admin/jenis-surat', 'exact' => false, 'icon' => 'file-text'],
+                            ['label' => 'Potensi Desa', 'href' => route('admin.potensi.index'), 'prefix' => '/admin/potensi', 'exact' => false, 'icon' => 'compass'],
+                            ['label' => 'Fasilitas Desa', 'href' => route('admin.fasilitas.index'), 'prefix' => '/admin/fasilitas', 'exact' => false, 'icon' => 'building-2'],
                         ],
                         'MONITORING & ARSIP' => [
                             ['label' => 'Monitoring Laporan', 'href' => route('admin.laporan.index'), 'prefix' => '/admin/laporan', 'exact' => false, 'icon' => 'eye'],

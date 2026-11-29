@@ -3,11 +3,13 @@
 use App\Http\Controllers\Admin\AdminLaporanController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\DashboardAdminController;
+use App\Http\Controllers\Admin\FasilitasController;
 use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\KategoriLaporanController;
 use App\Http\Controllers\Admin\KeluargaController;
 use App\Http\Controllers\Admin\MasyarakatController;
 use App\Http\Controllers\Admin\PengaturanDesaController;
+use App\Http\Controllers\Admin\PotensiController;
 use App\Http\Controllers\Admin\SuratController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WargaController;
@@ -47,4 +49,7 @@ Route::prefix('admin')
         Route::post('masyarakat/warga/{warga}/mutasi', [WargaController::class, 'storeMutasi'])->name('masyarakat.warga.mutasi');
         Route::resource('masyarakat/warga', WargaController::class)->names('masyarakat.warga');
         Route::resource('masyarakat/keluarga', KeluargaController::class)->names('masyarakat.keluarga');
+
+        Route::get('potensi', [PotensiController::class, 'index'])->name('potensi.index');
+        Route::get('fasilitas', [FasilitasController::class, 'index'])->name('fasilitas.index');
     });

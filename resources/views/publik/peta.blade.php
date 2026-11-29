@@ -75,6 +75,8 @@
             }).addTo(map);
 
             const rtData = @json($rt);
+            const fasilitasData = @json($fasilitas ?? []);
+            const potensiData = @json($potensi ?? []);
             const layersById = {};
             const group = L.featureGroup().addTo(map);
 
@@ -94,6 +96,30 @@
                 } catch (e) {
                     // Abaikan GeoJSON tidak valid agar peta tetap tampil
                 }
+            });
+
+            fasilitasData.forEach((f) => {
+                if (!f.latitude || !f.longitude) return;
+                const marker = L.circleMarker([f.latitude, f.longitude], {
+                    radius: 7,
+                    color: '#2563EB',
+                    fillColor: '#2563EB',
+                    fillOpacity: 0.85,
+                    weight: 2,
+                }).bindPopup(`<strong>${f.nama}</strong><br><small>Fasilitas: ${f.kategori}</small>`);
+                marker.addTo(group);
+            });
+
+            potensiData.forEach((p) => {
+                if (!p.latitude || !p.longitude) return;
+                const marker = L.circleMarker([p.latitude, p.longitude], {
+                    radius: 7,
+                    color: '#1B5E3B',
+                    fillColor: '#A7C957',
+                    fillOpacity: 0.9,
+                    weight: 2,
+                }).bindPopup(`<strong>${p.nama}</strong><br><small>Potensi: ${p.tipe}</small>`);
+                marker.addTo(group);
             });
 
             if (group.getLayers().length > 0) {
