@@ -86,6 +86,14 @@ class KeluargaTable extends Component
                 'user_id' => Auth::id(),
                 'keluarga_id' => $id,
             ]);
+
+            if ($keluarga = Keluarga::find($id)) {
+                activity('akses_kk')
+                    ->performedOn($keluarga)
+                    ->causedBy(Auth::user())
+                    ->withProperties(['user_id' => Auth::id(), 'ip_address' => request()->ip()])
+                    ->log('Melihat nomor Kartu Keluarga lengkap');
+            }
         }
     }
 

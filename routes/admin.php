@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FasilitasController;
 use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\KategoriLaporanController;
 use App\Http\Controllers\Admin\KeluargaController;
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MasyarakatController;
 use App\Http\Controllers\Admin\PengaturanDesaController;
 use App\Http\Controllers\Admin\PotensiController;
@@ -52,4 +53,7 @@ Route::prefix('admin')
 
         Route::get('potensi', [PotensiController::class, 'index'])->name('potensi.index');
         Route::get('fasilitas', [FasilitasController::class, 'index'])->name('fasilitas.index');
+
+        Route::get('log', [LogController::class, 'index'])->name('log.index');
+        Route::get('log/akses-pribadi', [LogController::class, 'aksesPribadi'])->name('log.akses-pribadi');
     });

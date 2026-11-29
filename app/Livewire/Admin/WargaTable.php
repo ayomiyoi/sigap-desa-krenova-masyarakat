@@ -135,6 +135,12 @@ class WargaTable extends Component
                 'user_id' => Auth::id(),
                 'warga_id' => $warga->id,
             ]);
+
+            activity('akses_nik')
+                ->performedOn($warga)
+                ->causedBy(Auth::user())
+                ->withProperties(['user_id' => Auth::id(), 'ip_address' => request()->ip()])
+                ->log('Melihat NIK lengkap');
         }
     }
 

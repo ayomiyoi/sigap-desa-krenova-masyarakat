@@ -53,6 +53,12 @@ class WargaController extends Controller
                 'user_id' => Auth::id(),
                 'warga_id' => $warga->id,
             ]);
+
+            activity('akses_nik')
+                ->performedOn($warga)
+                ->causedBy(Auth::user())
+                ->withProperties(['user_id' => Auth::id(), 'ip_address' => request()->ip()])
+                ->log('Melihat NIK lengkap');
         }
 
         return view('admin.masyarakat.warga-show', [
@@ -157,6 +163,11 @@ class WargaController extends Controller
                 'rt_id' => $rtId,
                 'status' => $status,
             ]);
+
+            activity('akses_nik')
+                ->causedBy(Auth::user())
+                ->withProperties(['user_id' => Auth::id(), 'rt_id' => $rtId, 'status' => $status])
+                ->log('Ekspor Excel warga dengan NIK lengkap');
         }
 
         $filename = $fullNik ? 'data-warga-lengkap.xlsx' : 'data-warga-masked.xlsx';
