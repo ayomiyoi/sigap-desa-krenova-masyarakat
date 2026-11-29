@@ -229,12 +229,14 @@ class AdminAndPublikTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee('Masuk dengan Google');
         $this->get(route('register'))->assertOk()->assertSee('Daftar Cepat dengan Google');
 
-        // Halaman Admin mendukung wire:navigate (SPA tanpa reload) & tema Civic Green
+        // Halaman Admin mendukung wire:navigate (SPA tanpa reload), frosted glass, sparkline, & token design.md v2.0
         $this->actingAs($this->admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('wire:navigate', false)
-            ->assertSee('#1B5E3B', false)
+            ->assertSee('backdrop-blur-2xl', false)
+            ->assertSee('shadow-green', false)
+            ->assertSee('viewBox="0 0 100 32"', false)
             ->assertSee('SigapUI', false);
 
         $this->actingAs($this->admin)->get(route('admin.users.index'))->assertOk();

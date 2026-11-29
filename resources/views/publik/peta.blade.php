@@ -9,21 +9,20 @@
 @section('content')
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="mb-6" data-gsap="fade-up">
-            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1F2937]">Peta Wilayah & Batas RT</h1>
-            <p class="text-sm text-[#6B7280] mt-1">
+            <p class="uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/55">PEMETAAN SPASIAL</p>
+            <h1 class="font-heading text-[28px] font-extrabold tracking-tightest text-ink mt-1">Peta Wilayah & Batas RT</h1>
+            <p class="text-sm text-ink-soft mt-1">
                 Visualisasi spasial wilayah {{ $desa?->nama ?? 'desa' }} berbasis OpenStreetMap & GeoJSON.
             </p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {{-- Map-First Canvas --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-8" data-gsap="fade-up">
                 <x-card :flush="true">
-                    <div id="sigap-public-map" class="w-full h-[460px] lg:h-[580px] bg-[#F8FAF7]"></div>
+                    <div id="sigap-public-map" class="w-full h-[460px] lg:h-[580px] bg-primary-softer"></div>
                 </x-card>
             </div>
 
-            {{-- Daftar Wilayah RT --}}
             <div class="lg:col-span-4" data-gsap="fade-up">
                 <x-card title="Daftar Wilayah RT" subtitle="{{ $rt->count() }} wilayah RT terdaftar">
                     @if ($rt->isEmpty())
@@ -33,22 +32,22 @@
                             description="Admin dapat menambahkan wilayah dan data GeoJSON melalui panel Admin."
                         />
                     @else
-                        <div class="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+                        <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
                             @foreach ($rt as $item)
                                 <button
                                     type="button"
                                     onclick="window.focusSigapRt && window.focusSigapRt({{ $item->id }})"
-                                    class="w-full text-left p-3 rounded-lg border border-[#E5E7EB] hover:border-[#1B5E3B]/40 hover:bg-[#F8FAF7] transition-colors flex items-center justify-between gap-3"
+                                    class="w-full text-left p-3.5 rounded-[12px] bg-primary-softer/50 ring-1 ring-primary/[0.06] hover:bg-primary-light/60 hover:-translate-y-0.5 transition-all flex items-center justify-between gap-3 cursor-pointer"
                                 >
                                     <div>
-                                        <p class="font-heading text-sm font-semibold text-[#1F2937]">{{ $item->nama }}</p>
-                                        <p class="text-xs text-[#6B7280]">
+                                        <p class="font-heading text-sm font-bold text-ink">{{ $item->nama }}</p>
+                                        <p class="text-xs text-ink-soft">
                                             {{ $item->parent?->nama ?? 'Induk belum diatur' }}
                                             @if ($item->kode) · Kode {{ $item->kode }} @endif
                                         </p>
                                     </div>
                                     <x-badge :tone="$item->geojson ? 'success' : 'neutral'">
-                                        {{ $item->geojson ? 'GeoJSON' : 'Tanpa Peta' }}
+                                        {{ $item->geojson ? 'GeoJSON' : 'Kosong' }}
                                     </x-badge>
                                 </button>
                             @endforeach

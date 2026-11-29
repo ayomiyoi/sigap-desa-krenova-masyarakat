@@ -5,16 +5,18 @@
     <title>@yield('title', 'SIGAP — Sistem Informasi Geografis dan Aspirasi Publik')</title>
     @stack('styles')
 </head>
-<body class="min-h-screen flex flex-col bg-[#F5F8F1] text-[#1F2937] antialiased">
-    {{-- Topbar Publik (68px) --}}
-    <header class="sticky top-0 z-40 h-[68px] bg-white border-b border-[#E5E7EB]">
+<body class="min-h-screen flex flex-col bg-canvas text-ink antialiased selection:bg-primary-light selection:text-primary">
+    <x-mesh-bg />
+
+    {{-- Topbar Publik Frosted Glass (76px) --}}
+    <header class="sticky top-0 z-40 h-[76px] bg-white/75 backdrop-blur-2xl backdrop-saturate-150 border-b border-primary/[0.06]">
         <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center">
                 <x-logo variant="primary" size="md" />
             </a>
 
-            {{-- Navigasi Desktop --}}
-            <nav class="hidden md:flex items-center gap-1">
+            {{-- Navigasi Pill Desktop --}}
+            <nav class="hidden md:flex items-center gap-1 p-1 rounded-full bg-primary-softer/80 ring-1 ring-primary/[0.06]">
                 @php
                     $navLinks = [
                         ['route' => 'home', 'match' => 'home', 'label' => 'Beranda', 'icon' => 'layout-dashboard'],
@@ -30,12 +32,12 @@
                     <a
                         href="{{ route($item['route']) }}"
                         @class([
-                            'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors',
-                            'bg-[#E7F1E9] text-[#1B5E3B]' => $active,
-                            'text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F8FAF7]' => ! $active,
+                            'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-all duration-150',
+                            'bg-gradient-to-r from-primary to-primary-mid text-white font-semibold shadow-green' => $active,
+                            'text-ink-soft hover:text-primary hover:bg-primary-light/60 font-medium' => ! $active,
                         ])
                     >
-                        <i data-lucide="{{ $item['icon'] }}" class="w-[18px] h-[18px]"></i>
+                        <i data-lucide="{{ $item['icon'] }}" class="w-4 h-4"></i>
                         <span>{{ $item['label'] }}</span>
                     </a>
                 @endforeach
@@ -50,16 +52,15 @@
                     <x-button :href="route('login')" variant="outline" size="md" class="hidden sm:inline-flex">
                         Masuk
                     </x-button>
-                    <x-button :href="route('register')" variant="primary" size="md">
+                    <x-button :href="route('register')" variant="primary" size="md" iconEnd="arrow-right">
                         Daftar Warga
                     </x-button>
                 @endauth
 
-                {{-- Toggle Menu Mobile --}}
                 <button
                     type="button"
                     onclick="document.getElementById('mobile-public-nav').classList.toggle('hidden')"
-                    class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#E5E7EB] text-[#1F2937] hover:bg-[#F8FAF7]"
+                    class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/80 ring-1 ring-primary/[0.08] text-ink shadow-soft"
                     aria-label="Buka menu navigasi"
                 >
                     <i data-lucide="menu" class="w-5 h-5"></i>
@@ -68,14 +69,14 @@
         </div>
 
         {{-- Drawer Mobile --}}
-        <div id="mobile-public-nav" class="hidden md:hidden bg-white border-b border-[#E5E7EB] px-4 py-3 space-y-1">
+        <div id="mobile-public-nav" class="hidden md:hidden bg-white/90 backdrop-blur-2xl border-b border-primary/[0.06] px-4 py-3 space-y-1 shadow-soft">
             @foreach ($navLinks as $item)
                 <a
                     href="{{ route($item['route']) }}"
                     @class([
-                        'flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium',
-                        'bg-[#E7F1E9] text-[#1B5E3B]' => request()->routeIs($item['match']),
-                        'text-[#6B7280] hover:bg-[#F8FAF7]' => ! request()->routeIs($item['match']),
+                        'flex items-center gap-2.5 px-4 py-2.5 rounded-[12px] text-sm font-medium',
+                        'bg-gradient-to-r from-primary to-primary-mid text-white font-semibold' => request()->routeIs($item['match']),
+                        'text-ink-soft hover:bg-primary-light/60 hover:text-primary' => ! request()->routeIs($item['match']),
                     ])
                 >
                     <i data-lucide="{{ $item['icon'] }}" class="w-[18px] h-[18px]"></i>
@@ -83,7 +84,7 @@
                 </a>
             @endforeach
             @guest
-                <div class="pt-2 border-t border-[#E5E7EB] flex gap-2">
+                <div class="pt-2 border-t border-primary/[0.06] flex gap-2">
                     <x-button :href="route('login')" variant="outline" size="md" class="w-full">Masuk</x-button>
                 </div>
             @endguest
@@ -100,11 +101,11 @@
         @yield('content')
     </main>
 
-    {{-- Footer Minimalis --}}
-    <footer class="bg-white border-t border-[#E5E7EB] mt-12">
+    {{-- Footer Transparan Halus --}}
+    <footer class="bg-white/60 backdrop-blur-xl border-t border-primary/[0.06] mt-12">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <x-logo variant="primary" size="sm" :showTagline="true" />
-            <p class="text-xs text-[#6B7280]">
+            <p class="text-xs text-ink-soft">
                 &copy; {{ date('Y') }} SIGAP — Sistem Informasi Geografis dan Aspirasi Publik (KRENOVA).
             </p>
         </div>

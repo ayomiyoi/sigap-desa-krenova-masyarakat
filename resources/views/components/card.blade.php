@@ -2,17 +2,21 @@
     'title' => null,
     'subtitle' => null,
     'flush' => false,
+    'interactive' => false,
 ])
 
-<div {{ $attributes->merge(['class' => 'bg-white border border-[#E5E7EB] rounded-xl overflow-hidden']) }}>
+<div {{ $attributes->merge([
+    'class' => 'bg-white/90 rounded-2xl shadow-soft ring-1 ring-black/[0.03] overflow-hidden'
+        .($interactive ? ' transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift' : ''),
+]) }}>
     @if ($title || isset($actions))
-        <div class="px-6 py-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+        <div class="px-6 py-4 border-b border-primary/[0.06] flex flex-wrap items-center justify-between gap-3">
             <div>
                 @if ($title)
-                    <h3 class="font-heading text-base font-semibold text-[#1F2937]">{{ $title }}</h3>
+                    <h3 class="font-heading text-[18px] font-bold tracking-tightest text-ink">{{ $title }}</h3>
                 @endif
                 @if ($subtitle)
-                    <p class="text-xs text-[#6B7280] mt-0.5">{{ $subtitle }}</p>
+                    <p class="text-xs text-ink-soft mt-0.5">{{ $subtitle }}</p>
                 @endif
             </div>
             @isset($actions)

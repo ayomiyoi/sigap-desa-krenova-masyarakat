@@ -31,15 +31,15 @@
     }
 
     $tones = [
-        'success' => 'bg-green-50 text-[#16A34A] border-green-200',
-        'warning' => 'bg-amber-50 text-[#D97706] border-amber-200',
-        'danger' => 'bg-red-50 text-[#DC2626] border-red-200',
-        'info' => 'bg-blue-50 text-[#2563EB] border-blue-200',
-        'primary' => 'bg-[#E7F1E9] text-[#1B5E3B] border-[#1B5E3B]/20',
-        'neutral' => 'bg-[#F8FAF7] text-[#6B7280] border-[#E5E7EB]',
+        'success' => 'bg-success/10 text-success ring-1 ring-success/15',
+        'warning' => 'bg-warning/10 text-warning ring-1 ring-warning/15',
+        'danger' => 'bg-danger/10 text-danger ring-1 ring-danger/15',
+        'info' => 'bg-info/10 text-info ring-1 ring-info/15',
+        'primary' => 'bg-primary-light/70 text-primary ring-1 ring-primary/15',
+        'neutral' => 'bg-ink-soft/10 text-ink-soft ring-1 ring-ink-soft/15',
     ];
 
-    $classes = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border '
+    $classes = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold '
         .($tones[$resolvedTone ?? 'neutral'] ?? $tones['neutral']);
 @endphp
 

@@ -30,17 +30,17 @@
         role="dialog"
         aria-modal="true"
     >
-        <div x-show="open" @click="open = false" class="fixed inset-0 bg-black/40"></div>
-        <div @click.stop class="relative w-full {{ $maxWidthClass }} bg-white border border-[#E5E7EB] rounded-xl shadow-lg overflow-hidden my-auto">
+        <div x-show="open" @click="open = false" class="fixed inset-0 bg-ink/30 backdrop-blur-sm"></div>
+        <div @click.stop class="relative w-full {{ $maxWidthClass }} bg-white/80 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-primary/[0.06] rounded-2xl shadow-lift overflow-hidden my-auto">
             @if ($title)
-                <div class="px-6 py-4 border-b border-[#E5E7EB] flex items-start justify-between gap-4">
+                <div class="px-6 py-4 border-b border-primary/[0.06] flex items-start justify-between gap-4">
                     <div>
-                        <h3 class="font-heading text-base font-semibold text-[#1F2937]">{{ $title }}</h3>
+                        <h3 class="font-heading text-base font-bold tracking-tightest text-ink">{{ $title }}</h3>
                         @if ($subtitle)
-                            <p class="text-xs text-[#6B7280] mt-0.5">{{ $subtitle }}</p>
+                            <p class="text-xs text-ink-soft mt-0.5">{{ $subtitle }}</p>
                         @endif
                     </div>
-                    <button type="button" @click="open = false" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F8FAF7]" aria-label="Tutup modal">
+                    <button type="button" @click="open = false" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-ink-soft hover:text-primary hover:bg-primary-light/60 transition-colors" aria-label="Tutup modal">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -56,20 +56,20 @@
         role="dialog"
         aria-modal="true"
     >
-        <div wire:click="{{ $onClose }}" class="fixed inset-0 bg-black/40"></div>
-        <div class="relative w-full {{ $maxWidthClass }} bg-white border border-[#E5E7EB] rounded-xl shadow-lg overflow-hidden my-auto">
+        <div wire:click="{{ $onClose }}" class="fixed inset-0 bg-ink/30 backdrop-blur-sm"></div>
+        <div class="relative w-full {{ $maxWidthClass }} bg-white/80 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-primary/[0.06] rounded-2xl shadow-lift overflow-hidden my-auto">
             @if ($title)
-                <div class="px-6 py-4 border-b border-[#E5E7EB] flex items-start justify-between gap-4">
+                <div class="px-6 py-4 border-b border-primary/[0.06] flex items-start justify-between gap-4">
                     <div>
-                        <h3 class="font-heading text-base font-semibold text-[#1F2937]">{{ $title }}</h3>
+                        <h3 class="font-heading text-base font-bold tracking-tightest text-ink">{{ $title }}</h3>
                         @if ($subtitle)
-                            <p class="text-xs text-[#6B7280] mt-0.5">{{ $subtitle }}</p>
+                            <p class="text-xs text-ink-soft mt-0.5">{{ $subtitle }}</p>
                         @endif
                     </div>
                     <button
                         type="button"
                         wire:click="{{ $onClose }}"
-                        class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F8FAF7]"
+                        class="w-8 h-8 rounded-full inline-flex items-center justify-center text-ink-soft hover:text-primary hover:bg-primary-light/60 transition-colors"
                         aria-label="Tutup modal"
                     >
                         <i data-lucide="x" class="w-4 h-4"></i>

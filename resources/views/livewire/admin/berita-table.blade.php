@@ -1,19 +1,19 @@
-<div class="space-y-4">
+<div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
             <div class="relative flex-1 max-w-sm">
-                <i data-lucide="search" class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <i data-lucide="search" class="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input
                     type="search"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Cari judul berita atau pengumuman..."
-                    class="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#1F2937] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]"
+                    class="w-full h-10 pl-10 pr-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
             </div>
 
             <select
                 wire:model.live="tipeFilter"
-                class="h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]"
+                class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
                 <option value="">Semua Tipe</option>
                 <option value="berita">Berita</option>
@@ -34,19 +34,19 @@
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-[#F8FAF7] border-b border-[#E5E7EB] text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
+                        <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
                             <th class="px-6 py-3.5">Judul</th>
                             <th class="px-6 py-3.5">Tipe</th>
                             <th class="px-6 py-3.5">Status Publikasi</th>
                             <th class="px-6 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E5E7EB] text-sm">
+                    <tbody class="divide-y divide-primary/[0.06] text-sm">
                         @foreach ($berita as $item)
-                            <tr wire:key="berita-row-{{ $item->id }}" class="hover:bg-[#F8FAF7]/60">
+                            <tr wire:key="berita-row-{{ $item->id }}" class="hover:bg-primary-light/30 transition-colors">
                                 <td class="px-6 py-4">
-                                    <div class="font-medium text-[#1F2937]">{{ $item->judul }}</div>
-                                    <div class="text-xs font-mono text-[#9CA3AF]">{{ $item->slug }}</div>
+                                    <div class="font-semibold text-ink">{{ $item->judul }}</div>
+                                    <div class="text-xs font-mono text-ink-muted">{{ $item->slug }}</div>
                                 </td>
                                 <td class="px-6 py-4"><x-badge tone="primary">{{ ucfirst($item->tipe) }}</x-badge></td>
                                 <td class="px-6 py-4">
@@ -59,7 +59,7 @@
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-2">
                                         <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil">Edit</x-button>
-                                        <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-[#DC2626] hover:bg-red-50">Hapus</x-button>
+                                        <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10 hover:text-danger">Hapus</x-button>
                                     </div>
                                 </td>
                             </tr>
@@ -68,24 +68,24 @@
                 </table>
             </div>
 
-            <div class="md:hidden divide-y divide-[#E5E7EB]">
+            <div class="md:hidden divide-y divide-primary/[0.06]">
                 @foreach ($berita as $item)
                     <div wire:key="berita-card-{{ $item->id }}" class="p-4 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-sm text-[#1F2937]">{{ $item->judul }}</span>
+                            <span class="font-semibold text-sm text-ink">{{ $item->judul }}</span>
                             <x-badge tone="primary">{{ ucfirst($item->tipe) }}</x-badge>
                         </div>
-                        <p class="text-xs text-[#6B7280]">{{ $item->published_at ? 'Terbit '.$item->published_at->format('d M Y') : 'Draf' }}</p>
+                        <p class="text-xs text-ink-soft">{{ $item->published_at ? 'Terbit '.$item->published_at->format('d M Y') : 'Draf' }}</p>
                         <div class="flex items-center gap-2 pt-1">
                             <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" class="flex-1">Edit</x-button>
-                            <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-[#DC2626]">Hapus</x-button>
+                            <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger">Hapus</x-button>
                         </div>
                     </div>
                 @endforeach
             </div>
 
             @if ($berita->hasPages())
-                <div class="px-6 py-4 border-t border-[#E5E7EB]">{{ $berita->links() }}</div>
+                <div class="px-6 py-4 border-t border-primary/[0.06]">{{ $berita->links() }}</div>
             @endif
         @endif
     </x-card>
@@ -93,42 +93,42 @@
     <x-modal :show="$showFormModal" :title="$editingId ? 'Edit Konten Publik' : 'Buat Konten Publik'" maxWidth="2xl">
         <form wire:submit="save" class="space-y-4">
             <div>
-                <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Judul Konten <span class="text-[#DC2626]">*</span></label>
-                <input type="text" wire:model="judul" placeholder="Judul berita, pengumuman, atau agenda" class="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
-                @error('judul') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                <label class="block text-xs font-semibold text-ink mb-1.5">Judul Konten <span class="text-danger">*</span></label>
+                <input type="text" wire:model="judul" placeholder="Judul berita, pengumuman, atau agenda" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                @error('judul') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Jenis Konten <span class="text-[#DC2626]">*</span></label>
-                    <select wire:model="tipe" class="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Jenis Konten <span class="text-danger">*</span></label>
+                    <select wire:model="tipe" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                         <option value="berita">Berita</option>
                         <option value="pengumuman">Pengumuman</option>
                         <option value="agenda">Agenda</option>
                     </select>
-                    @error('tipe') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    @error('tipe') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Waktu Publikasi (Opsional)</label>
-                    <input type="datetime-local" wire:model="published_at" class="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
-                    @error('published_at') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Waktu Publikasi (Opsional)</label>
+                    <input type="datetime-local" wire:model="published_at" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('published_at') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Ringkasan (Opsional)</label>
-                <textarea wire:model="ringkasan" rows="2" placeholder="Ringkasan singkat..." class="w-full p-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]"></textarea>
-                @error('ringkasan') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                <label class="block text-xs font-semibold text-ink mb-1.5">Ringkasan (Opsional)</label>
+                <textarea wire:model="ringkasan" rows="2" placeholder="Ringkasan singkat..." class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+                @error('ringkasan') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Isi Lengkap <span class="text-[#DC2626]">*</span></label>
-                <textarea wire:model="isi" rows="6" placeholder="Tulis isi informasi desa..." class="w-full p-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]"></textarea>
-                @error('isi') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                <label class="block text-xs font-semibold text-ink mb-1.5">Isi Lengkap <span class="text-danger">*</span></label>
+                <textarea wire:model="isi" rows="6" placeholder="Tulis isi informasi desa..." class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+                @error('isi') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
             </div>
 
-            <div class="flex justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
+            <div class="flex justify-end gap-3 pt-4 border-t border-primary/[0.06]">
                 <x-button type="button" wire:click="closeModals" variant="outline" size="md">Batal</x-button>
                 <x-button type="submit" wire:loading.attr="disabled" variant="primary" size="md" icon="save">
                     <span wire:loading.remove wire:target="save">{{ $editingId ? 'Simpan Perubahan' : 'Simpan Konten' }}</span>
@@ -139,8 +139,8 @@
     </x-modal>
 
     <x-modal :show="$showDeleteModal" title="Hapus Konten?" maxWidth="md">
-        <p class="text-sm text-[#6B7280]">Hapus konten <strong class="text-[#1F2937]">{{ $deleteTitle }}</strong>?</p>
-        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-[#E5E7EB]">
+        <p class="text-sm text-ink-soft">Hapus konten <strong class="text-ink">{{ $deleteTitle }}</strong>?</p>
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-primary/[0.06]">
             <x-button type="button" wire:click="closeModals" variant="outline" size="md">Batal</x-button>
             <x-button type="button" wire:click="deleteConfirmed" wire:loading.attr="disabled" variant="danger" size="md">Ya, Hapus</x-button>
         </div>

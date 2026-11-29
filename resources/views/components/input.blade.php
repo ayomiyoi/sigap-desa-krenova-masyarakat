@@ -9,10 +9,10 @@
 
 <div>
     @if ($label)
-        <label for="{{ $name }}" class="block text-sm font-medium text-[#1F2937] mb-1.5">
+        <label for="{{ $name }}" class="block text-xs font-semibold text-ink mb-1.5">
             {{ $label }}
             @if ($required)
-                <span class="text-[#DC2626]">*</span>
+                <span class="text-danger">*</span>
             @endif
         </label>
     @endif
@@ -24,16 +24,16 @@
         value="{{ old($name, $value) }}"
         @if ($required) required @endif
         {{ $attributes->merge([
-            'class' => 'w-full h-10 px-3.5 rounded-lg border text-sm text-[#1F2937] bg-white placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B] transition-colors '
-                .($errors->has($name) ? 'border-[#DC2626]' : 'border-[#D1D5DB]'),
+            'class' => 'w-full h-10 px-4 rounded-full bg-white/90 text-sm text-ink placeholder-ink-muted ring-1 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all '
+                .($errors->has($name) ? 'ring-danger/50' : 'ring-primary/[0.12]'),
         ]) }}
     >
 
     @if ($helper)
-        <p class="mt-1 text-xs text-[#6B7280]">{{ $helper }}</p>
+        <p class="mt-1.5 text-xs text-ink-soft">{{ $helper }}</p>
     @endif
 
     @error($name)
-        <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p>
+        <p class="mt-1.5 text-xs text-danger font-medium">{{ $message }}</p>
     @enderror
 </div>

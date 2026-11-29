@@ -5,39 +5,54 @@
     'type' => 'button',
     'navigate' => false,
     'icon' => null,
+    'iconEnd' => null,
 ])
 
 @php
     $variants = [
-        'primary' => 'bg-[#1B5E3B] text-white hover:bg-[#15452D] border border-transparent focus:ring-[#1B5E3B]/30',
-        'secondary' => 'bg-[#E7F1E9] text-[#1B5E3B] hover:bg-[#d8e8dc] border border-transparent focus:ring-[#1B5E3B]/20',
-        'outline' => 'bg-white text-[#1F2937] border border-[#D1D5DB] hover:bg-[#F8FAF7] hover:border-[#9CA3AF] focus:ring-[#1B5E3B]/20',
-        'ghost' => 'bg-transparent text-[#6B7280] hover:text-[#1F2937] hover:bg-[#E7F1E9]/50 border border-transparent focus:ring-[#1B5E3B]/20',
-        'danger' => 'bg-[#DC2626] text-white hover:bg-red-700 border border-transparent focus:ring-red-500/30',
+        'primary' => 'bg-gradient-to-r from-primary to-primary-mid text-white hover:from-primary-mid hover:to-primary-dark shadow-button focus:ring-primary/30',
+        'secondary' => 'bg-primary-light/80 text-primary hover:bg-primary-light ring-1 ring-primary/15 focus:ring-primary/20',
+        'outline' => 'bg-white/80 text-ink hover:bg-white ring-1 ring-primary/15 shadow-soft focus:ring-primary/20',
+        'ghost' => 'bg-transparent text-ink-soft hover:text-primary hover:bg-primary-light/60 focus:ring-primary/20',
+        'danger' => 'bg-danger text-white hover:bg-red-700 shadow-soft focus:ring-danger/30',
     ];
 
     $sizes = [
-        'sm' => 'h-8 px-3 text-xs gap-1.5',
-        'md' => 'h-10 px-4 text-sm gap-2',
-        'lg' => 'h-12 px-5 text-base gap-2',
+        'sm' => 'h-8 px-3.5 text-xs gap-1.5',
+        'md' => 'h-10 px-5 text-sm gap-2',
+        'lg' => 'h-12 px-6 text-base gap-2.5',
     ];
 
-    $baseClass = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    $iconMotion = static function (?string $name): string {
+        return match ($name) {
+            'plus', 'user-plus' => 'transition-transform duration-200 group-hover:rotate-90',
+            'arrow-right' => 'transition-transform duration-200 group-hover:translate-x-0.5',
+            default => '',
+        };
+    };
+
+    $baseClass = 'group inline-flex items-center justify-center font-medium rounded-full transition-all duration-200 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
     $classes = $baseClass.' '.($variants[$variant] ?? $variants['primary']).' '.($sizes[$size] ?? $sizes['md']);
 @endphp
 
 @if ($href)
     <a href="{{ $href }}" @if ($navigate) wire:navigate @endif {{ $attributes->merge(['class' => $classes]) }}>
         @if ($icon)
-            <i data-lucide="{{ $icon }}" class="w-4 h-4 shrink-0"></i>
+            <i data-lucide="{{ $icon }}" class="w-4 h-4 shrink-0 {{ $iconMotion($icon) }}"></i>
         @endif
         {{ $slot }}
+        @if ($iconEnd)
+            <i data-lucide="{{ $iconEnd }}" class="w-4 h-4 shrink-0 {{ $iconMotion($iconEnd) }}"></i>
+        @endif
     </a>
 @else
     <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
         @if ($icon)
-            <i data-lucide="{{ $icon }}" class="w-4 h-4 shrink-0"></i>
+            <i data-lucide="{{ $icon }}" class="w-4 h-4 shrink-0 {{ $iconMotion($icon) }}"></i>
         @endif
         {{ $slot }}
+        @if ($iconEnd)
+            <i data-lucide="{{ $iconEnd }}" class="w-4 h-4 shrink-0 {{ $iconMotion($iconEnd) }}"></i>
+        @endif
     </button>
 @endif

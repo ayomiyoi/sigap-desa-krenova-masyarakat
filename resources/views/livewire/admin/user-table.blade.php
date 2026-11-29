@@ -1,20 +1,20 @@
-<div class="space-y-4">
+<div class="space-y-5">
     {{-- Toolbar Pencarian, Filter & Tambah Modal --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
             <div class="relative flex-1 max-w-sm">
-                <i data-lucide="search" class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <i data-lucide="search" class="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input
                     type="search"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Cari nama, email, atau no. HP..."
-                    class="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#1F2937] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]"
+                    class="w-full h-10 pl-10 pr-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
             </div>
 
             <select
                 wire:model.live="roleFilter"
-                class="h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]"
+                class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
                 <option value="">Semua Role</option>
                 @foreach ($roles as $r)
@@ -22,13 +22,13 @@
                 @endforeach
             </select>
 
-            <div wire:loading class="text-xs text-[#1B5E3B] font-medium inline-flex items-center gap-1.5">
+            <div wire:loading class="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
                 <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
                 <span>Memproses...</span>
             </div>
         </div>
 
-        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="user-plus">
+        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus">
             Tambah Pengguna
         </x-button>
     </div>
@@ -45,7 +45,7 @@
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-[#F8FAF7] border-b border-[#E5E7EB] text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
+                        <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
                             <th class="px-6 py-3.5">Pengguna</th>
                             <th class="px-6 py-3.5">Role</th>
                             <th class="px-6 py-3.5">Wilayah RT</th>
@@ -53,14 +53,14 @@
                             <th class="px-6 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E5E7EB] text-sm">
+                    <tbody class="divide-y divide-primary/[0.06] text-sm">
                         @foreach ($users as $user)
-                            <tr wire:key="user-row-{{ $user->id }}" class="hover:bg-[#F8FAF7]/60 transition-colors">
+                            <tr wire:key="user-row-{{ $user->id }}" class="hover:bg-primary-light/30 transition-colors">
                                 <td class="px-6 py-4">
-                                    <div class="font-medium text-[#1F2937]">{{ $user->name }}</div>
-                                    <div class="text-xs text-[#6B7280]">{{ $user->email }}</div>
+                                    <div class="font-semibold text-ink">{{ $user->name }}</div>
+                                    <div class="text-xs text-ink-soft">{{ $user->email }}</div>
                                     @if ($user->no_hp)
-                                        <div class="text-xs text-[#9CA3AF]">{{ $user->no_hp }}</div>
+                                        <div class="text-xs text-ink-muted tabular-nums">{{ $user->no_hp }}</div>
                                     @endif
                                 </td>
                                 <td class="px-6 py-4">
@@ -70,7 +70,7 @@
                                         <x-badge tone="neutral">Tanpa Role</x-badge>
                                     @endforelse
                                 </td>
-                                <td class="px-6 py-4 text-[#6B7280]">{{ $user->wilayah?->nama ?? '-' }}</td>
+                                <td class="px-6 py-4 text-ink-soft">{{ $user->wilayah?->nama ?? '-' }}</td>
                                 <td class="px-6 py-4">
                                     <x-badge :tone="$user->is_active ? 'success' : 'danger'">
                                         {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -101,19 +101,19 @@
             </div>
 
             {{-- Daftar Card Mobile --}}
-            <div class="md:hidden divide-y divide-[#E5E7EB]">
+            <div class="md:hidden divide-y divide-primary/[0.06]">
                 @foreach ($users as $user)
                     <div wire:key="user-card-{{ $user->id }}" class="p-4 space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="font-medium text-sm text-[#1F2937]">{{ $user->name }}</p>
-                                <p class="text-xs text-[#6B7280]">{{ $user->email }}</p>
+                                <p class="font-semibold text-sm text-ink">{{ $user->name }}</p>
+                                <p class="text-xs text-ink-soft">{{ $user->email }}</p>
                             </div>
                             <x-badge :tone="$user->is_active ? 'success' : 'danger'">
                                 {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                             </x-badge>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 text-xs text-[#6B7280]">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
                             @foreach ($user->roles as $userRole)
                                 <x-badge tone="primary">{{ ucwords(str_replace('_', ' ', $userRole->name)) }}</x-badge>
                             @endforeach
@@ -132,7 +132,7 @@
             </div>
 
             @if ($users->hasPages())
-                <div class="px-6 py-4 border-t border-[#E5E7EB]">{{ $users->links() }}</div>
+                <div class="px-6 py-4 border-t border-primary/[0.06]">{{ $users->links() }}</div>
             @endif
         @endif
     </x-card>
@@ -147,63 +147,63 @@
         <form wire:submit="save" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Nama Lengkap <span class="text-[#DC2626]">*</span></label>
-                    <input type="text" wire:model="name" placeholder="Nama lengkap" class="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
-                    @error('name') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" wire:model="name" placeholder="Nama lengkap" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('name') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Alamat Email <span class="text-[#DC2626]">*</span></label>
-                    <input type="email" wire:model="email" placeholder="email@desa.id" class="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
-                    @error('email') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Alamat Email <span class="text-danger">*</span></label>
+                    <input type="email" wire:model="email" placeholder="email@desa.id" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('email') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">No. HP / WhatsApp</label>
-                    <input type="text" wire:model="no_hp" placeholder="08xxxxxxxxxx" class="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
-                    @error('no_hp') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    <label class="block text-xs font-semibold text-ink mb-1.5">No. HP / WhatsApp</label>
+                    <input type="text" wire:model="no_hp" placeholder="08xxxxxxxxxx" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('no_hp') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Role <span class="text-[#DC2626]">*</span></label>
-                    <select wire:model="role" class="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Role <span class="text-danger">*</span></label>
+                    <select wire:model="role" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                         <option value="">Pilih Role...</option>
                         @foreach ($roles as $r)
                             <option value="{{ $r->name }}">{{ ucwords(str_replace('_', ' ', $r->name)) }}</option>
                         @endforeach
                     </select>
-                    @error('role') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    @error('role') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">Wilayah RT (Opsional)</label>
-                    <select wire:model="rt_id" class="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Wilayah RT (Opsional)</label>
+                    <select wire:model="rt_id" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                         <option value="">Tidak Terikat RT</option>
                         @foreach ($wilayahRt as $rt)
                             <option value="{{ $rt->id }}">{{ $rt->nama }}</option>
                         @endforeach
                     </select>
-                    @error('rt_id') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    @error('rt_id') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-[#1F2937] mb-1.5">
+                    <label class="block text-xs font-semibold text-ink mb-1.5">
                         {{ $editingId ? 'Password Baru (Opsional)' : 'Password' }}
-                        @if (! $editingId) <span class="text-[#DC2626]">*</span> @endif
+                        @if (! $editingId) <span class="text-danger">*</span> @endif
                     </label>
-                    <input type="password" wire:model="password" placeholder="{{ $editingId ? 'Kosongkan jika tetap' : 'Minimal 8 karakter' }}" class="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E3B]/20 focus:border-[#1B5E3B]">
-                    @error('password') <p class="mt-1 text-xs text-[#DC2626]">{{ $message }}</p> @enderror
+                    <input type="password" wire:model="password" placeholder="{{ $editingId ? 'Kosongkan jika tetap' : 'Minimal 8 karakter' }}" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('password') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             @if ($editingId && $editingId !== auth()->id())
-                <label class="inline-flex items-center gap-2 text-sm text-[#1F2937] pt-1 cursor-pointer">
-                    <input type="checkbox" wire:model="is_active" class="rounded border-[#D1D5DB] text-[#1B5E3B] focus:ring-[#1B5E3B]/30">
+                <label class="inline-flex items-center gap-2 text-sm text-ink pt-1 cursor-pointer">
+                    <input type="checkbox" wire:model="is_active" class="rounded border-primary/30 text-primary focus:ring-primary/30">
                     <span>Akun aktif</span>
                 </label>
             @endif
 
-            <div class="flex justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
+            <div class="flex justify-end gap-3 pt-4 border-t border-primary/[0.06]">
                 <x-button type="button" wire:click="closeModals" variant="outline" size="md">Batal</x-button>
                 <x-button type="submit" wire:loading.attr="disabled" variant="primary" size="md" icon="save">
                     <span wire:loading.remove wire:target="save">{{ $editingId ? 'Simpan Perubahan' : 'Simpan Pengguna' }}</span>
@@ -219,15 +219,15 @@
         :title="$targetIsActive ? 'Nonaktifkan Akun Pengguna?' : 'Aktifkan Kembali Akun?'"
         maxWidth="md"
     >
-        <p class="text-sm text-[#6B7280] leading-relaxed">
+        <p class="text-sm text-ink-soft leading-relaxed">
             @if ($targetIsActive)
-                Pengguna <strong class="text-[#1F2937]">{{ $targetName }}</strong> tidak akan bisa masuk ke sistem setelah dinonaktifkan.
+                Pengguna <strong class="text-ink">{{ $targetName }}</strong> tidak akan bisa masuk ke sistem setelah dinonaktifkan.
             @else
-                Pengguna <strong class="text-[#1F2937]">{{ $targetName }}</strong> akan dapat masuk kembali ke sistem SIGAP.
+                Pengguna <strong class="text-ink">{{ $targetName }}</strong> akan dapat masuk kembali ke sistem SIGAP.
             @endif
         </p>
 
-        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-[#E5E7EB]">
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-primary/[0.06]">
             <x-button type="button" wire:click="closeModals" variant="outline" size="md">Batal</x-button>
             <x-button
                 type="button"

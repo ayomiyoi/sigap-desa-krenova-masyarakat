@@ -4,14 +4,15 @@
 
 @section('content')
     <div class="mb-6">
-        <h1 class="font-heading text-xl font-bold text-[#1F2937]">Masuk ke Akun Anda</h1>
-        <p class="mt-1 text-sm text-[#6B7280]">Akses layanan aspirasi, peta desa, dan administrasi surat digital.</p>
+        <p class="uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/55 mb-1">AUTENTIKASI</p>
+        <h1 class="font-heading text-2xl font-extrabold tracking-tightest text-ink">Masuk ke Akun Anda</h1>
+        <p class="mt-1 text-sm text-ink-soft">Akses layanan aspirasi, peta desa, dan administrasi surat digital.</p>
     </div>
 
     {{-- Google OAuth Login --}}
     <a
         href="{{ route('auth.google') }}"
-        class="w-full h-10 px-4 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F8FAF7] text-sm font-medium text-[#1F2937] inline-flex items-center justify-center gap-2.5 transition-colors"
+        class="w-full h-11 px-5 rounded-full bg-white/95 ring-1 ring-primary/[0.12] shadow-soft hover:-translate-y-0.5 hover:shadow-lift text-sm font-semibold text-ink inline-flex items-center justify-center gap-2.5 transition-all duration-200"
     >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
@@ -24,10 +25,10 @@
 
     <div class="relative my-6">
         <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-[#E5E7EB]"></div>
+            <div class="w-full border-t border-primary/[0.08]"></div>
         </div>
-        <div class="relative flex justify-center text-xs uppercase">
-            <span class="bg-white px-3 text-[#9CA3AF]">Atau dengan email</span>
+        <div class="relative flex justify-center">
+            <span class="bg-white/90 px-3 uppercase tracking-[0.08em] text-[10px] font-bold text-ink-muted rounded-full">Atau dengan email</span>
         </div>
     </div>
 
@@ -53,8 +54,8 @@
         />
 
         <div class="flex items-center justify-between pt-1">
-            <label class="inline-flex items-center gap-2 text-sm text-[#6B7280] cursor-pointer">
-                <input type="checkbox" name="remember" value="1" class="rounded border-[#D1D5DB] text-[#1B5E3B] focus:ring-[#1B5E3B]/30">
+            <label class="inline-flex items-center gap-2 text-sm text-ink-soft cursor-pointer">
+                <input type="checkbox" name="remember" value="1" class="rounded border-primary/30 text-primary focus:ring-primary/30">
                 <span>Ingat saya</span>
             </label>
         </div>
@@ -64,8 +65,8 @@
         </x-button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-[#6B7280]">
+    <p class="mt-6 text-center text-sm text-ink-soft">
         Belum memiliki akun warga?
-        <a href="{{ route('register') }}" class="font-semibold text-[#1B5E3B] hover:text-[#15452D]">Daftar di sini</a>
+        <a href="{{ route('register') }}" class="font-semibold text-primary hover:text-primary-dark">Daftar di sini</a>
     </p>
 @endsection

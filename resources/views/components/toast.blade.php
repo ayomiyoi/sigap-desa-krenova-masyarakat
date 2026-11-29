@@ -31,17 +31,16 @@
     x-on:sigap-toast.window="add($event.detail.type || 'info', $event.detail.message || '')"
     class="space-y-3"
 >
-    {{-- Daftar Alert Success / Error / Warning / Info --}}
     <template x-for="alert in alerts" :key="alert.id">
         <div
             role="alert"
             :class="{
-                'border-green-200 bg-green-50 text-[#16A34A]': alert.type === 'success',
-                'border-red-200 bg-red-50 text-[#DC2626]': alert.type === 'error',
-                'border-amber-200 bg-amber-50 text-[#D97706]': alert.type === 'warning',
-                'border-blue-200 bg-blue-50 text-[#2563EB]': alert.type === 'info'
+                'bg-success/10 text-success ring-success/20': alert.type === 'success',
+                'bg-danger/10 text-danger ring-danger/20': alert.type === 'error',
+                'bg-warning/10 text-warning ring-warning/20': alert.type === 'warning',
+                'bg-info/10 text-info ring-info/20': alert.type === 'info'
             }"
-            class="mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm"
+            class="mb-4 flex items-start gap-3 rounded-2xl backdrop-blur-xl ring-1 px-4 py-3 text-sm shadow-soft"
         >
             <span class="shrink-0 mt-0.5">
                 <template x-if="alert.type === 'success'"><i data-lucide="check-circle-2" class="w-5 h-5"></i></template>
@@ -50,20 +49,14 @@
                 <template x-if="alert.type === 'info'"><i data-lucide="info" class="w-5 h-5"></i></template>
             </span>
             <div class="flex-1 font-medium" x-text="alert.message"></div>
-            <button
-                type="button"
-                @click="dismiss(alert.id)"
-                class="shrink-0 opacity-70 hover:opacity-100"
-                aria-label="Tutup pemberitahuan"
-            >
+            <button type="button" @click="dismiss(alert.id)" class="shrink-0 opacity-70 hover:opacity-100 rounded-full p-0.5" aria-label="Tutup pemberitahuan">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
     </template>
 
-    {{-- Validasi Error Form Tradisional --}}
     @if ($errors->any())
-        <div role="alert" class="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-[#DC2626]">
+        <div role="alert" class="mb-5 flex items-start gap-3 rounded-2xl bg-danger/10 text-danger ring-1 ring-danger/20 backdrop-blur-xl px-4 py-3 text-sm shadow-soft">
             <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5"></i>
             <div class="flex-1">
                 <p class="font-semibold">Terdapat kesalahan pada data yang dikirim:</p>
