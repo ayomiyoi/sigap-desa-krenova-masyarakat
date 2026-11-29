@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'google_id', 'avatar', 'no_hp', 'is_active', 'rt_id'])]
+#[Fillable(['name', 'email', 'password', 'google_id', 'avatar', 'no_hp', 'is_active', 'rt_id', 'ttd_path', 'ttd_updated_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -41,6 +41,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'ttd_updated_at' => 'datetime',
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\SuratStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Surat extends Model
@@ -60,5 +61,10 @@ class Surat extends Model
     public function rt(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'rt_id');
+    }
+
+    public function verifikasi(): HasOne
+    {
+        return $this->hasOne(SuratVerifikasi::class);
     }
 }

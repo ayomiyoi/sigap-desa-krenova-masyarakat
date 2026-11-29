@@ -8,6 +8,8 @@ use App\Models\Wilayah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -74,6 +76,8 @@ class UserController extends Controller
             'rt_id' => ['nullable', 'exists:wilayah,id'],
             'is_active' => ['sometimes', 'boolean'],
             'password' => ['nullable', 'string', 'min:8'],
+            'ttd' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:1024'],
+            'hapus_ttd' => ['sometimes', 'boolean'],
         ]);
 
         $payload = [
@@ -89,6 +93,28 @@ class UserController extends Controller
 
         if (! empty($data['password'])) {
             $payload['password'] = Hash::make($data['password']);
+        }
+
+        $allowsTtd = in_array($data['role'], ['kepala_desa', 'admin'], true);
+
+        if ($request->boolean('hapus_ttd') && filled($user->ttd_path)) {
+            if (Storage::disk('public')->exists($user->ttd_path)) {
+                Storage::disk('public')->delete($user->ttd_path);
+            }
+            $payload['ttd_path'] = null;
+            $payload['ttd_updated_at'] = null;
+        } elseif ($allowsTtd && $request->hasFile('ttd')) {
+            $file = $request->file('ttd');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'png');
+            $filename = sprintf('ttd-%d-%d-%s.%s', $user->id, time(), Str::lower(Str::random(4)), $ext);
+            $newPath = Storage::disk('public')->putFileAs('ttd', $file, $filename);
+
+            if (filled($user->ttd_path) && $user->ttd_path !== $newPath && Storage::disk('public')->exists($user->ttd_path)) {
+                Storage::disk('public')->delete($user->ttd_path);
+            }
+
+            $payload['ttd_path'] = $newPath;
+            $payload['ttd_updated_at'] = now();
         }
 
         $user->update($payload);

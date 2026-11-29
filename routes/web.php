@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Publik\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 
 // Portal publik (tanpa login)
 require __DIR__.'/publik.php';
+
+// Verifikasi publik keaslian QR surat resmi
+Route::get('/verifikasi/{token}', [VerifikasiController::class, 'show'])->name('verifikasi.show');
 
 // Autentikasi lokal & Google OAuth
 require __DIR__.'/auth.php';

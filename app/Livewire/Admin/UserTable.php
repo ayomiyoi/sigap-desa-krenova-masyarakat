@@ -8,14 +8,18 @@ use App\Models\Wilayah;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
 
 class UserTable extends Component
 {
+    use WithFileUploads;
     use WithPagination;
     use WithSigapAlerts;
 
@@ -51,6 +55,10 @@ class UserTable extends Component
 
     public bool $is_active = true;
 
+    public mixed $ttdFile = null;
+
+    public ?string $existingTtdPath = null;
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -80,7 +88,30 @@ class UserTable extends Component
         $this->rt_id = $user->rt_id ? (string) $user->rt_id : '';
         $this->password = '';
         $this->is_active = (bool) $user->is_active;
+        $this->ttdFile = null;
+        $this->existingTtdPath = $user->ttd_path;
         $this->showFormModal = true;
+    }
+
+    public function removeTtd(): void
+    {
+        if (! $this->editingId) {
+            return;
+        }
+
+        $user = User::findOrFail($this->editingId);
+        if (filled($user->ttd_path) && Storage::disk('public')->exists($user->ttd_path)) {
+            Storage::disk('public')->delete($user->ttd_path);
+        }
+
+        $user->update([
+            'ttd_path' => null,
+            'ttd_updated_at' => null,
+        ]);
+
+        $this->existingTtdPath = null;
+        $this->ttdFile = null;
+        $this->toastInfo("Tanda tangan {$user->name} telah dihapus.");
     }
 
     public function save(): void
@@ -93,7 +124,10 @@ class UserTable extends Component
             'rt_id' => ['nullable', 'exists:wilayah,id'],
             'password' => [$this->editingId ? 'nullable' : 'required', 'string', 'min:8'],
             'is_active' => ['boolean'],
+            'ttdFile' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:1024'],
         ]);
+
+        $allowsTtd = in_array($validated['role'], ['kepala_desa', 'admin'], true);
 
         if ($this->editingId) {
             $user = User::findOrFail($this->editingId);
@@ -107,6 +141,19 @@ class UserTable extends Component
 
             if (! empty($validated['password'])) {
                 $payload['password'] = Hash::make($validated['password']);
+            }
+
+            if ($allowsTtd && $this->ttdFile) {
+                $ext = strtolower($this->ttdFile->getClientOriginalExtension() ?: 'png');
+                $filename = sprintf('ttd-%d-%d-%s.%s', $user->id, time(), Str::lower(Str::random(4)), $ext);
+                $newPath = $this->ttdFile->storeAs('ttd', $filename, 'public');
+
+                if (filled($user->ttd_path) && $user->ttd_path !== $newPath && Storage::disk('public')->exists($user->ttd_path)) {
+                    Storage::disk('public')->delete($user->ttd_path);
+                }
+
+                $payload['ttd_path'] = $newPath;
+                $payload['ttd_updated_at'] = now();
             }
 
             $user->update($payload);
@@ -127,6 +174,16 @@ class UserTable extends Component
             'is_active' => true,
         ]);
         $user->assignRole($validated['role']);
+
+        if ($allowsTtd && $this->ttdFile) {
+            $ext = strtolower($this->ttdFile->getClientOriginalExtension() ?: 'png');
+            $filename = sprintf('ttd-%d-%d-%s.%s', $user->id, time(), Str::lower(Str::random(4)), $ext);
+            $newPath = $this->ttdFile->storeAs('ttd', $filename, 'public');
+            $user->update([
+                'ttd_path' => $newPath,
+                'ttd_updated_at' => now(),
+            ]);
+        }
 
         $this->closeModals();
         $this->toastSuccess("Pengguna {$user->name} berhasil ditambahkan.");
@@ -195,6 +252,8 @@ class UserTable extends Component
         $this->rt_id = '';
         $this->password = '';
         $this->is_active = true;
+        $this->ttdFile = null;
+        $this->existingTtdPath = null;
     }
 
     public function render(): View

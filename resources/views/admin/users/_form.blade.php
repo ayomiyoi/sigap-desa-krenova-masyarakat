@@ -37,17 +37,38 @@
 </div>
 
 @if ($isEdit)
-    <div class="mt-5 pt-4 border-t border-[#E5E7EB]">
+    <div class="mt-5 pt-4 border-t border-primary/[0.06] space-y-4">
         <input type="hidden" name="is_active" value="0">
-        <label class="inline-flex items-center gap-2.5 text-sm text-[#1F2937] cursor-pointer">
+        <label class="inline-flex items-center gap-2.5 text-sm text-ink cursor-pointer">
             <input
                 type="checkbox"
                 name="is_active"
                 value="1"
                 @checked(old('is_active', $user->is_active))
-                class="rounded border-[#D1D5DB] text-[#1B5E3B] focus:ring-[#1B5E3B]/30"
+                class="rounded border-primary/30 text-primary focus:ring-primary/30"
             >
             <span>Akun aktif (dapat masuk ke sistem)</span>
         </label>
+
+        @if (in_array($currentRole, ['kepala_desa', 'admin'], true))
+            <div class="p-4 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.08] space-y-3">
+                <p class="uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">TANDA TANGAN DIGITAL (PNG/JPG)</p>
+                @if ($user->ttd_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->ttd_path))
+                    <div class="flex flex-wrap items-center gap-4">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->ttd_path) }}" alt="TTD {{ $user->name }}" class="h-14 bg-white rounded-xl p-1 ring-1 ring-primary/10 object-contain">
+                        <label class="inline-flex items-center gap-2 text-xs text-danger font-medium cursor-pointer">
+                            <input type="checkbox" name="hapus_ttd" value="1" class="rounded border-danger/30 text-danger">
+                            <span>Hapus tanda tangan tersimpan</span>
+                        </label>
+                    </div>
+                @endif
+                <div>
+                    <label for="ttd" class="block text-xs font-semibold text-ink mb-1.5">Unggah Spesimen TTD (Opsional, maks. 1 MB)</label>
+                    <input id="ttd" type="file" name="ttd" accept="image/png,image/jpeg" class="block w-full text-xs text-ink-soft file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:ring-1 file:ring-primary/15 file:text-xs file:font-semibold file:bg-primary-light/70 file:text-primary">
+                    <p class="mt-1 text-[11px] text-ink-soft">Gunakan PNG transparan agar tampil menyatu pada dokumen PDF.</p>
+                    @error('ttd') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        @endif
     </div>
 @endif

@@ -2,13 +2,19 @@
 
 namespace App\Services;
 
+use App\Enums\RoleName;
+use App\Enums\SuratStatus;
 use App\Models\JenisSurat;
 use App\Models\Surat;
 use App\Models\SuratPenomoran;
+use App\Models\SuratVerifikasi;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class SuratService
 {
@@ -93,13 +99,31 @@ class SuratService
     }
 
     /**
+     * Buat atau ambil token verifikasi QR unik 64 karakter untuk surat.
+     */
+    public function generateQrToken(Surat $surat): string
+    {
+        $existing = SuratVerifikasi::query()->where('surat_id', $surat->id)->first();
+        if ($existing) {
+            return $existing->token;
+        }
+
+        $verifikasi = SuratVerifikasi::query()->create([
+            'surat_id' => $surat->id,
+            'token' => Str::random(64),
+        ]);
+
+        return $verifikasi->token;
+    }
+
+    /**
      * Susun data tampilan untuk template Blade PDF surat.
      *
      * @return array<string, mixed>
      */
     public function buildViewData(Surat $surat): array
     {
-        $surat->loadMissing(['user.warga', 'jenis', 'rt']);
+        $surat->loadMissing(['user.warga', 'jenis', 'rt', 'verifikasi']);
 
         $warga = $surat->user?->warga;
         $kodeDesa = strtoupper(trim((string) pengaturan('kode_desa', 'DS-CONTOH'))) ?: 'DS-CONTOH';
@@ -110,6 +134,35 @@ class SuratService
         $nomorTampil = filled($surat->nomor_surat)
             ? $surat->nomor_surat
             : sprintf('%s/DRAFT/%s/%d', $kodeKlasifikasi, $kodeDesa, (int) now()->year);
+
+        $ttdBase64 = null;
+        $qrSvgBase64 = null;
+        $namaKades = null;
+
+        // TTD Kepala Desa dan QR Verifikasi HANYA ditampilkan untuk surat berstatus DITERBITKAN
+        if ($surat->status === SuratStatus::DITERBITKAN) {
+            $kades = User::role(RoleName::KEPALA_DESA->value)
+                ->where('is_active', true)
+                ->first();
+
+            $ttdOwner = ($kades && filled($kades->ttd_path))
+                ? $kades
+                : User::role([RoleName::KEPALA_DESA->value, RoleName::ADMIN->value])
+                    ->where('is_active', true)
+                    ->whereNotNull('ttd_path')
+                    ->first();
+
+            $namaKades = $kades?->name ?? $ttdOwner?->name;
+
+            if ($ttdOwner && filled($ttdOwner->ttd_path)) {
+                $ttdBase64 = $this->imageToDataUri($ttdOwner->ttd_path);
+            }
+
+            $token = $this->generateQrToken($surat);
+            $verifyUrl = route('verifikasi.show', ['token' => $token]);
+            $qrSvg = (string) QrCode::format('svg')->size(110)->margin(1)->generate($verifyUrl);
+            $qrSvgBase64 = 'data:image/svg+xml;base64,'.base64_encode($qrSvg);
+        }
 
         return [
             'surat' => $surat,
@@ -131,9 +184,9 @@ class SuratService
                 'telepon_desa' => pengaturan('telepon_desa', ''),
                 'alamat_kantor' => pengaturan('alamat_kantor', ''),
             ],
-            'ttdBase64' => null,
-            'qrSvgBase64' => null,
-            'namaKades' => null,
+            'ttdBase64' => $ttdBase64,
+            'qrSvgBase64' => $qrSvgBase64,
+            'namaKades' => $namaKades,
         ];
     }
 

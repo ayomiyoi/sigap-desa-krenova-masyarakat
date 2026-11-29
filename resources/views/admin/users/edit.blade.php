@@ -13,7 +13,7 @@
                 </x-button>
             </x-slot:actions>
 
-            <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-6">
+            <form method="POST" action="{{ route('admin.users.update', $user) }}" enctype="multipart/form-data" class="space-y-6">
                 @csrf
                 @method('PUT')
                 @include('admin.users._form')
