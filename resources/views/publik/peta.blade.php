@@ -66,7 +66,10 @@
             const container = document.getElementById('sigap-public-map');
             if (!container || typeof L === 'undefined') return;
 
-            const map = L.map(container).setView([-7.150975, 110.140259], 14);
+            const defaultLat = {{ (float) pengaturan('koordinat_lat', -7.150975) }};
+            const defaultLng = {{ (float) pengaturan('koordinat_lng', 110.140259) }};
+            const defaultZoom = {{ (int) pengaturan('zoom_default', 14) }};
+            const map = L.map(container).setView([defaultLat, defaultLng], defaultZoom);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '&copy; OpenStreetMap contributors'
             }).addTo(map);
