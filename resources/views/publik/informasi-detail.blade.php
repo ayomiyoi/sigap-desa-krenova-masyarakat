@@ -22,6 +22,12 @@
                 {{ $berita->judul }}
             </h1>
 
+            @if ($berita->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($berita->foto))
+                <div class="mt-5 overflow-hidden rounded-2xl ring-1 ring-primary/[0.06]">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($berita->foto) }}" alt="{{ $berita->judul }}" class="w-full max-h-[380px] object-cover">
+                </div>
+            @endif
+
             @if ($berita->ringkasan)
                 <p class="mt-4 text-base text-ink-soft leading-relaxed border-l-4 border-secondary pl-4">
                     {{ $berita->ringkasan }}

@@ -58,6 +58,9 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-2">
+                                        @if ($item->published_at)
+                                            <x-button :href="route('publik.informasi.detail', $item->slug)" target="_blank" variant="ghost" size="sm" icon="external-link">Pratinjau</x-button>
+                                        @endif
                                         <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil">Edit</x-button>
                                         <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10 hover:text-danger">Hapus</x-button>
                                     </div>
@@ -120,6 +123,18 @@
                 <label class="block text-xs font-semibold text-ink mb-1.5">Ringkasan (Opsional)</label>
                 <textarea wire:model="ringkasan" rows="2" placeholder="Ringkasan singkat..." class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
                 @error('ringkasan') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-ink mb-1.5">Foto Sampul (Opsional, JPG/PNG/WEBP maks. 2 MB)</label>
+                @if ($existingFoto && \Illuminate\Support\Facades\Storage::disk('public')->exists($existingFoto))
+                    <div class="mb-2.5 flex items-center gap-3 p-2.5 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.08]">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existingFoto) }}" alt="Sampul saat ini" class="w-16 h-12 rounded-xl object-cover">
+                        <span class="text-xs font-mono text-ink-soft truncate">{{ $existingFoto }}</span>
+                    </div>
+                @endif
+                <input type="file" wire:model="foto" accept="image/jpeg,image/png,image/webp" class="block w-full text-xs text-ink-soft file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:ring-1 file:ring-primary/15 file:text-xs file:font-semibold file:bg-primary-light/70 file:text-primary">
+                @error('foto') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
             </div>
 
             <div>

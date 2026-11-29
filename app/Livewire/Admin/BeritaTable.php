@@ -6,13 +6,16 @@ use App\Livewire\Concerns\WithSigapAlerts;
 use App\Models\Berita;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class BeritaTable extends Component
 {
+    use WithFileUploads;
     use WithPagination;
     use WithSigapAlerts;
 
@@ -42,6 +45,10 @@ class BeritaTable extends Component
 
     public string $isi = '';
 
+    public mixed $foto = null;
+
+    public ?string $existingFoto = null;
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -69,6 +76,8 @@ class BeritaTable extends Component
         $this->published_at = $item->published_at ? $item->published_at->format('Y-m-d\TH:i') : '';
         $this->ringkasan = $item->ringkasan ?? '';
         $this->isi = $item->isi;
+        $this->existingFoto = $item->foto;
+        $this->foto = null;
         $this->showFormModal = true;
     }
 
@@ -80,6 +89,7 @@ class BeritaTable extends Component
             'published_at' => ['nullable', 'date'],
             'ringkasan' => ['nullable', 'string', 'max:255'],
             'isi' => ['required', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $payload = [
@@ -90,9 +100,23 @@ class BeritaTable extends Component
             'isi' => $validated['isi'],
         ];
 
+        if ($this->foto) {
+            $ext = strtolower($this->foto->getClientOriginalExtension() ?: 'jpg');
+            $filename = sprintf('berita-%d-%s.%s', time(), Str::lower(Str::random(5)), $ext);
+            $newFotoPath = $this->foto->storeAs('berita', $filename, 'public');
+            $payload['foto'] = $newFotoPath;
+        }
+
         if ($this->editingId) {
             $berita = Berita::findOrFail($this->editingId);
+            $oldFoto = $berita->foto;
+
             $berita->update($payload);
+
+            if (isset($payload['foto']) && $oldFoto && $oldFoto !== $payload['foto'] && Storage::disk('public')->exists($oldFoto)) {
+                Storage::disk('public')->delete($oldFoto);
+            }
+
             $this->closeModals();
             $this->toastSuccess("Konten \"{$berita->judul}\" berhasil diperbarui.");
 
@@ -128,7 +152,13 @@ class BeritaTable extends Component
 
         $item = Berita::findOrFail($this->deleteId);
         $judul = $item->judul;
+        $fotoPath = $item->foto;
+
         $item->delete();
+
+        if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+            Storage::disk('public')->delete($fotoPath);
+        }
 
         $this->closeModals();
         $this->toastSuccess("Konten \"{$judul}\" berhasil dihapus.");
@@ -152,6 +182,8 @@ class BeritaTable extends Component
         $this->published_at = '';
         $this->ringkasan = '';
         $this->isi = '';
+        $this->foto = null;
+        $this->existingFoto = null;
     }
 
     public function render(): View
