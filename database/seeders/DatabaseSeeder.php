@@ -24,5 +24,9 @@ class DatabaseSeeder extends Seeder
             PotensiSeeder::class,
             FasilitasSeeder::class,
         ]);
+
+        if (app()->isLocal()) {
+            $this->call(KadesTestSeeder::class);
+        }
     }
 }
