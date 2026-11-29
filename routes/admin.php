@@ -27,6 +27,8 @@ Route::prefix('admin')
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('wilayah', WilayahController::class)->except(['show']);
         Route::resource('kategori-laporan', KategoriLaporanController::class)->except(['show']);
+        Route::post('jenis-surat/preview-live', [JenisSuratController::class, 'previewLive'])->name('jenis-surat.preview-live');
+        Route::get('jenis-surat/{jenis_surat}/preview-pdf', [JenisSuratController::class, 'previewPdf'])->name('jenis-surat.preview-pdf');
         Route::resource('jenis-surat', JenisSuratController::class)->except(['show']);
         Route::resource('berita', BeritaController::class)
             ->parameters(['berita' => 'berita'])

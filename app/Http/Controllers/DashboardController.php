@@ -27,7 +27,11 @@ class DashboardController extends Controller
             return redirect()->route($targetRoute);
         }
 
-        // Fallback sementara sebelum modul dashboard role non-admin ditambahkan
+        // Arahkan pengguna non-admin ke Layanan Surat mandiri sambil menunggu dashboard khusus role
+        if (Route::has('surat.layanan.index')) {
+            return redirect()->route('surat.layanan.index');
+        }
+
         return redirect()->route('home');
     }
 }

@@ -75,33 +75,51 @@
             text-align: justify;
             margin-bottom: 12px;
         }
-        .biodata-table {
+        .biodata-table,
+        .sigap-kv-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 10px 0 14px 18px;
+            margin: 10px 0 14px 16px;
         }
-        .biodata-table td {
+        .biodata-table td,
+        .sigap-kv-table td {
             padding: 2.5px 4px;
             vertical-align: top;
             font-size: 11pt;
         }
-        .biodata-label {
+        .biodata-label,
+        .sigap-kv-label {
             width: 165px;
         }
-        .biodata-sep {
+        .biodata-sep,
+        .sigap-kv-sep {
             width: 14px;
         }
         .isi-surat {
             text-align: justify;
-            margin: 12px 0 22px 0;
+            margin: 12px 0 18px 0;
+        }
+        .isi-surat-html p {
+            margin: 0 0 10px 0;
+            text-align: justify;
+        }
+        .isi-surat-html ul,
+        .isi-surat-html ol {
+            margin: 6px 0 10px 22px;
+            padding: 0;
+        }
+        .isi-surat-html li {
+            margin-bottom: 4px;
         }
         .ttd-wrap {
             width: 100%;
             margin-top: 24px;
             border-collapse: collapse;
+            page-break-inside: avoid;
         }
         .ttd-spacer {
             width: 52%;
+            vertical-align: bottom;
         }
         .ttd-box {
             width: 48%;
@@ -136,94 +154,104 @@
     </style>
 </head>
 <body>
-    @if ($kopBase64)
-        <img src="{{ $kopBase64 }}" alt="Kop Surat Resmi" class="kop-banner">
-    @else
-        <table class="kop-table">
-            <tr>
-                @if ($logoBase64)
-                    <td class="kop-logo">
-                        <img src="{{ $logoBase64 }}" alt="Logo Desa">
+    @php
+        $useKop = $templateSettings['use_kop_desa'] ?? true;
+        $useHeaderJudul = $templateSettings['use_header_judul'] ?? true;
+        $useBiodataTable = $templateSettings['use_biodata_table'] ?? true;
+        $useTtdKades = $templateSettings['use_ttd_kades'] ?? true;
+    @endphp
+
+    @if ($useKop)
+        @if ($kopBase64)
+            <img src="{{ $kopBase64 }}" alt="Kop Surat Resmi" class="kop-banner">
+        @else
+            <table class="kop-table">
+                <tr>
+                    @if ($logoBase64)
+                        <td class="kop-logo">
+                            <img src="{{ $logoBase64 }}" alt="Logo Desa">
+                        </td>
+                    @endif
+                    <td class="kop-text">
+                        @if (! empty($identitas['kabupaten']))
+                            <div class="kop-instansi">Pemerintah {{ $identitas['kabupaten'] }}</div>
+                        @endif
+                        @if (! empty($identitas['kecamatan']))
+                            <div class="kop-instansi">{{ $identitas['kecamatan'] }}</div>
+                        @endif
+                        <div class="kop-desa">Kantor Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}</div>
+                        <div class="kop-alamat">
+                            {{ $identitas['alamat_kantor'] ?: 'Alamat Kantor Desa' }}
+                            @if (! empty($identitas['kode_pos'])) · Kode Pos {{ $identitas['kode_pos'] }} @endif
+                            @if (! empty($identitas['telepon_desa'])) · Telp. {{ $identitas['telepon_desa'] }} @endif
+                            @if (! empty($identitas['email_desa'])) · Email: {{ $identitas['email_desa'] }} @endif
+                        </div>
                     </td>
-                @endif
-                <td class="kop-text">
-                    @if (! empty($identitas['kabupaten']))
-                        <div class="kop-instansi">Pemerintah {{ $identitas['kabupaten'] }}</div>
-                    @endif
-                    @if (! empty($identitas['kecamatan']))
-                        <div class="kop-instansi">{{ $identitas['kecamatan'] }}</div>
-                    @endif
-                    <div class="kop-desa">Kantor Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}</div>
-                    <div class="kop-alamat">
-                        {{ $identitas['alamat_kantor'] ?: 'Alamat Kantor Desa' }}
-                        @if (! empty($identitas['kode_pos'])) · Kode Pos {{ $identitas['kode_pos'] }} @endif
-                        @if (! empty($identitas['telepon_desa'])) · Telp. {{ $identitas['telepon_desa'] }} @endif
-                        @if (! empty($identitas['email_desa'])) · Email: {{ $identitas['email_desa'] }} @endif
-                    </div>
-                </td>
+                </tr>
+            </table>
+        @endif
+
+        <div class="kop-rule"></div>
+    @endif
+
+    @if ($useHeaderJudul)
+        <div class="judul-wrap">
+            <p class="judul-surat">{{ $jenis?->nama ?? 'SURAT KETERANGAN' }}</p>
+            <p class="nomor-surat">Nomor: {{ $nomorTampil }}</p>
+        </div>
+    @endif
+
+    @if ($useBiodataTable)
+        <p class="pembuka">
+            Yang bertanda tangan di bawah ini Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}
+            @if (! empty($identitas['kecamatan'])) {{ $identitas['kecamatan'] }} @endif
+            @if (! empty($identitas['kabupaten'])) {{ $identitas['kabupaten'] }} @endif
+            menerangkan dengan sebenarnya bahwa:
+        </p>
+
+        <table class="biodata-table">
+            <tr>
+                <td class="biodata-label">Nama Lengkap</td>
+                <td class="biodata-sep">:</td>
+                <td><strong>{{ $pemohon['nama'] ?? '-' }}</strong></td>
+            </tr>
+            <tr>
+                <td class="biodata-label">NIK</td>
+                <td class="biodata-sep">:</td>
+                <td>{{ $pemohon['nik'] ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="biodata-label">Tempat / Tanggal Lahir</td>
+                <td class="biodata-sep">:</td>
+                <td>{{ $pemohon['ttl'] ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="biodata-label">Jenis Kelamin</td>
+                <td class="biodata-sep">:</td>
+                <td>{{ $pemohon['jenis_kelamin'] ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="biodata-label">Agama / Pekerjaan</td>
+                <td class="biodata-sep">:</td>
+                <td>{{ $pemohon['agama'] ?? '-' }} / {{ $pemohon['pekerjaan'] ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="biodata-label">Alamat / Wilayah RT</td>
+                <td class="biodata-sep">:</td>
+                <td>{{ $pemohon['alamat'] ?? '-' }} ({{ $pemohon['rt'] ?? ($rt?->nama ?? '-') }})</td>
             </tr>
         </table>
     @endif
 
-    <div class="kop-rule"></div>
-
-    <div class="judul-wrap">
-        <p class="judul-surat">{{ $jenis?->nama ?? 'SURAT KETERANGAN' }}</p>
-        <p class="nomor-surat">Nomor: {{ $nomorTampil }}</p>
-    </div>
-
-    <p class="pembuka">
-        Yang bertanda tangan di bawah ini Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}
-        @if (! empty($identitas['kecamatan'])) {{ $identitas['kecamatan'] }} @endif
-        @if (! empty($identitas['kabupaten'])) {{ $identitas['kabupaten'] }} @endif
-        menerangkan dengan sebenarnya bahwa:
-    </p>
-
-    <table class="biodata-table">
-        <tr>
-            <td class="biodata-label">Nama Lengkap</td>
-            <td class="biodata-sep">:</td>
-            <td><strong>{{ $warga?->nama_lengkap ?? $user?->name ?? '-' }}</strong></td>
-        </tr>
-        <tr>
-            <td class="biodata-label">NIK</td>
-            <td class="biodata-sep">:</td>
-            <td>{{ $warga?->nik ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="biodata-label">Tempat / Tanggal Lahir</td>
-            <td class="biodata-sep">:</td>
-            <td>
-                {{ $warga?->tempat_lahir ?? '-' }},
-                {{ $warga?->tanggal_lahir?->translatedFormat('d F Y') ?? '-' }}
-            </td>
-        </tr>
-        <tr>
-            <td class="biodata-label">Jenis Kelamin</td>
-            <td class="biodata-sep">:</td>
-            <td>{{ $warga?->jenis_kelamin === 'P' ? 'Perempuan' : ($warga?->jenis_kelamin === 'L' ? 'Laki-laki' : '-') }}</td>
-        </tr>
-        <tr>
-            <td class="biodata-label">Agama / Pekerjaan</td>
-            <td class="biodata-sep">:</td>
-            <td>{{ $warga?->agama ?? '-' }} / {{ $warga?->pekerjaan ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="biodata-label">Alamat / Wilayah RT</td>
-            <td class="biodata-sep">:</td>
-            <td>{{ $warga?->alamat ?? '-' }} ({{ $rt?->nama ?? '-' }})</td>
-        </tr>
-    </table>
-
-    <div class="isi-surat">
+    <div class="{{ ($hasRichHtml ?? false) ? 'isi-surat-html' : 'isi-surat' }}">
         {!! $resolvedBodyHtml !!}
     </div>
 
-    @if (! empty($surat->data_isian) && is_array($surat->data_isian))
+    @if (! empty($extraIsian))
         <table class="biodata-table">
-            @foreach ($surat->data_isian as $key => $val)
+            @foreach ($extraIsian as $key => $val)
                 <tr>
-                    <td class="biodata-label">{{ ucwords(str_replace('_', ' ', (string) $key)) }}</td>
+                    <td class="biodata-label">{{ $formFieldLabels[$key] ?? ucwords(str_replace('_', ' ', (string) $key)) }}</td>
                     <td class="biodata-sep">:</td>
                     <td>{{ is_scalar($val) ? (string) $val : '-' }}</td>
                 </tr>
@@ -231,37 +259,41 @@
         </table>
     @endif
 
-    <p class="pembuka">
-        Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.
-    </p>
+    @if (! ($hasRichHtml ?? false))
+        <p class="pembuka">
+            Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.
+        </p>
+    @endif
 
-    <table class="ttd-wrap">
-        <tr>
-            <td class="ttd-spacer">
-                @if (! empty($qrSvgBase64))
-                    <img src="{{ $qrSvgBase64 }}" alt="QR Verifikasi" class="qr-img">
-                    <div style="font-size: 7.5pt; color: #4b5563; font-family: DejaVu Sans, sans-serif;">
-                        Pindai QR untuk verifikasi keaslian dokumen
-                    </div>
-                @endif
-            </td>
-            <td class="ttd-box">
-                <div>
-                    {{ $identitas['nama_desa'] ?? 'Desa Contoh' }},
-                    {{ ($surat->tanggal_terbit ?? now())->translatedFormat('d F Y') }}
-                </div>
-                <div>Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}</div>
-                <div class="ttd-area">
-                    @if (! empty($ttdBase64))
-                        <img src="{{ $ttdBase64 }}" alt="Tanda Tangan Kepala Desa" class="ttd-img">
+    @if ($useTtdKades)
+        <table class="ttd-wrap">
+            <tr>
+                <td class="ttd-spacer">
+                    @if (! empty($qrSvgBase64))
+                        <img src="{{ $qrSvgBase64 }}" alt="QR Verifikasi" class="qr-img">
+                        <div style="font-size: 7.5pt; color: #4b5563; font-family: DejaVu Sans, sans-serif;">
+                            Pindai QR untuk verifikasi keaslian dokumen
+                        </div>
                     @endif
-                </div>
-                <div>
-                    <strong><u>{{ $namaKades ?: '( ________________________ )' }}</u></strong>
-                </div>
-            </td>
-        </tr>
-    </table>
+                </td>
+                <td class="ttd-box">
+                    <div>
+                        {{ $identitas['nama_desa'] ?? 'Desa Contoh' }},
+                        {{ ($surat->tanggal_terbit ?? now())->translatedFormat('d F Y') }}
+                    </div>
+                    <div>Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}</div>
+                    <div class="ttd-area">
+                        @if (! empty($ttdBase64))
+                            <img src="{{ $ttdBase64 }}" alt="Tanda Tangan Kepala Desa" class="ttd-img">
+                        @endif
+                    </div>
+                    <div>
+                        <strong><u>{{ $namaKades ?: '( ________________________ )' }}</u></strong>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    @endif
 
     <div class="footer-note">
         Dokumen resmi {{ $identitas['nama_desa'] ?? 'SIGAP' }}

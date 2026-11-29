@@ -18,6 +18,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     require __DIR__.'/admin.php';
+    require __DIR__.'/surat.php';
     // require __DIR__.'/masyarakat.php'; // Pekerjaan 3
     // require __DIR__.'/rt.php';         // Pekerjaan 4
     // require __DIR__.'/kades.php';      // Pekerjaan 5

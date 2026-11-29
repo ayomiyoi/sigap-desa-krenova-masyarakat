@@ -4,13 +4,18 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\WithSigapAlerts;
 use App\Models\JenisSurat;
+use App\Services\PdfTemplateImporterService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Throwable;
 
 class JenisSuratTable extends Component
 {
+    use WithFileUploads;
     use WithSigapAlerts;
 
     #[Url(as: 'q')]
@@ -28,11 +33,13 @@ class JenisSuratTable extends Component
 
     public string $deleteName = '';
 
+    public ?int $previewId = null;
+
     public string $previewTitle = '';
 
     public string $previewKode = '';
 
-    public string $previewBody = '';
+    public int $previewFieldsCount = 0;
 
     public string $nama = '';
 
@@ -46,6 +53,8 @@ class JenisSuratTable extends Component
     public string $template_isi = '';
 
     public bool $aktif = true;
+
+    public mixed $pdfTemplateFile = null;
 
     public function openCreateModal(): void
     {
@@ -65,15 +74,17 @@ class JenisSuratTable extends Component
         $this->persyaratan = count($item->persyaratan ?? []) > 0 ? array_values($item->persyaratan) : [''];
         $this->template_isi = $item->template_isi ?? '';
         $this->aktif = (bool) $item->aktif;
+        $this->pdfTemplateFile = null;
         $this->showFormModal = true;
     }
 
     public function openPreviewModal(int $id): void
     {
         $item = JenisSurat::findOrFail($id);
+        $this->previewId = $item->id;
         $this->previewTitle = $item->nama;
         $this->previewKode = $item->kode_klasifikasi ?: '470';
-        $this->previewBody = $item->template_isi ?: 'Belum ada template isi khusus (menggunakan narasi standar surat desa).';
+        $this->previewFieldsCount = count($item->effectiveFormFields());
         $this->showPreviewModal = true;
     }
 
@@ -103,6 +114,7 @@ class JenisSuratTable extends Component
             'persyaratan' => ['nullable', 'array'],
             'persyaratan.*' => ['nullable', 'string', 'max:100'],
             'template_isi' => ['nullable', 'string'],
+            'pdfTemplateFile' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'aktif' => ['boolean'],
         ]);
 
@@ -121,9 +133,34 @@ class JenisSuratTable extends Component
             'aktif' => $this->aktif,
         ];
 
+        $importedFieldsCount = 0;
+
+        if ($this->pdfTemplateFile) {
+            try {
+                $imported = app(PdfTemplateImporterService::class)->importFromUploadedPdf($this->pdfTemplateFile);
+                $payload['template_html'] = $imported['template_html'];
+                $payload['template_isi'] = $imported['template_isi'];
+                $payload['form_fields'] = $imported['form_fields'];
+                $payload['template_settings'] = $imported['template_settings'];
+                $payload['source_pdf_path'] = $imported['source_pdf_path'];
+                $payload['kode_klasifikasi'] = $payload['kode_klasifikasi'] ?: $imported['suggested_kode'];
+                $importedFieldsCount = count($imported['form_fields']);
+            } catch (Throwable $e) {
+                $this->toastError($e->getMessage());
+
+                return;
+            }
+        }
+
         if ($this->editingId) {
             $jenis = JenisSurat::findOrFail($this->editingId);
+            $oldPdf = $jenis->source_pdf_path;
             $jenis->update($payload);
+
+            if (isset($payload['source_pdf_path']) && $oldPdf && $oldPdf !== $payload['source_pdf_path'] && Storage::disk('public')->exists($oldPdf)) {
+                Storage::disk('public')->delete($oldPdf);
+            }
+
             $this->closeModals();
             $this->toastSuccess("Jenis surat {$jenis->nama} berhasil diperbarui.");
 
@@ -132,7 +169,12 @@ class JenisSuratTable extends Component
 
         $jenis = JenisSurat::create($payload);
         $this->closeModals();
-        $this->toastSuccess("Jenis surat {$jenis->nama} berhasil ditambahkan.");
+
+        if ($importedFieldsCount > 0) {
+            $this->toastSuccess("Jenis surat {$jenis->nama} dibuat dari PDF ({$importedFieldsCount} kolom form otomatis siap pakai).");
+        } else {
+            $this->toastSuccess("Jenis surat {$jenis->nama} berhasil ditambahkan.");
+        }
     }
 
     public function toggleAktif(int $id): void
@@ -164,10 +206,16 @@ class JenisSuratTable extends Component
         try {
             $item = JenisSurat::findOrFail($this->deleteId);
             $nama = $item->nama;
+            $sourcePdf = $item->source_pdf_path;
             $item->delete();
+
+            if ($sourcePdf && Storage::disk('public')->exists($sourcePdf)) {
+                Storage::disk('public')->delete($sourcePdf);
+            }
+
             $this->closeModals();
             $this->toastSuccess("Jenis surat {$nama} berhasil dihapus.");
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->closeModals();
             $this->toastError('Jenis surat tidak dapat dihapus karena masih digunakan oleh pengajuan surat.');
         }
@@ -187,14 +235,16 @@ class JenisSuratTable extends Component
         $this->editingId = null;
         $this->deleteId = null;
         $this->deleteName = '';
+        $this->previewId = null;
         $this->previewTitle = '';
         $this->previewKode = '';
-        $this->previewBody = '';
+        $this->previewFieldsCount = 0;
         $this->nama = '';
         $this->kode_klasifikasi = '';
         $this->deskripsi = '';
         $this->persyaratan = ['Fotokopi KTP', 'Fotokopi KK'];
         $this->template_isi = '';
+        $this->pdfTemplateFile = null;
         $this->aktif = true;
     }
 
