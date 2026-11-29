@@ -44,4 +44,14 @@ class KadesStatistikTest extends TestCase
         $this->assertStringContainsString('Wilayah RT', $csv->streamedContent());
         $this->assertStringContainsString('RT 01', $csv->streamedContent());
     }
+
+    public function test_kades_statistik_normalizes_invalid_periode_to_30_days(): void
+    {
+        $this->actingAs($this->kades)
+            ->get(route('kades.statistik.index', ['periode' => 999]))
+            ->assertOk()
+            ->assertViewHas('periode', 30)
+            ->assertSee('Laki-laki')
+            ->assertSee('Perempuan');
+    }
 }

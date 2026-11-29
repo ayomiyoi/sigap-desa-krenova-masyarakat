@@ -69,4 +69,17 @@ class KadesPeninjauanTest extends TestCase
 
         $this->assertSame(LaporanStatus::DITOLAK_RT, $laporan2->fresh()->status);
     }
+
+    public function test_kades_cannot_process_peninjauan_when_status_is_not_ditinjau_ulang(): void
+    {
+        $nonPeninjauan = Laporan::where('nomor_laporan', 'LAP-KDS-001')->firstOrFail();
+
+        $this->actingAs($this->kades)
+            ->post(route('kades.peninjauan.proses', $nonPeninjauan), [
+                'keputusan' => 'terima',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertSame(LaporanStatus::DIAJUKAN_KE_KADES, $nonPeninjauan->fresh()->status);
+    }
 }

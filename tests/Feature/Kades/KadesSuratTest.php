@@ -129,4 +129,39 @@ class KadesSuratTest extends TestCase
         $this->assertTrue(Notifikasi::where('user_id', $disetujui->user_id)->where('judul', 'Surat Resmi Telah Diterbitkan')->exists());
         $this->assertTrue(Activity::where('log_name', 'kades_surat')->where('subject_id', $disetujui->id)->exists());
     }
+
+    public function test_kades_surat_revisi_mode_tabs_and_download_guard(): void
+    {
+        $menunggu = Surat::where('status', SuratStatus::MENUNGGU_KADES->value)->firstOrFail();
+
+        // Negative path: unduh sebelum file PDF diterbitkan gagal 404
+        $this->actingAs($this->kades)
+            ->get(route('kades.surat.download', $menunggu))
+            ->assertNotFound();
+
+        // Negative path: catatan revisi terlalu pendek
+        $this->actingAs($this->kades)
+            ->post(route('kades.surat.reject', $menunggu), ['catatan_kades' => 'Pendek'])
+            ->assertSessionHasErrors('catatan_kades');
+
+        // Mode revisi mengembalikan status ke DRAFT
+        $this->actingAs($this->kades)
+            ->post(route('kades.surat.reject', $menunggu), [
+                'catatan_kades' => 'Mohon lengkapi alamat usaha lengkap sesuai domisili RT setempat.',
+                'mode' => 'revisi',
+            ])
+            ->assertRedirect(route('kades.surat.show', $menunggu));
+
+        $this->assertSame(SuratStatus::DRAFT, $menunggu->fresh()->status);
+
+        // Tabs index bekerja
+        $this->actingAs($this->kades)->get(route('kades.surat.index', ['tab' => 'diterbitkan']))->assertOk();
+        $this->actingAs($this->kades)->get(route('kades.surat.index', ['tab' => 'disetujui']))->assertOk();
+
+        // Unduh surat diterbitkan dari seeder berhasil
+        $terbit = Surat::where('status', SuratStatus::DITERBITKAN->value)->firstOrFail();
+        $this->actingAs($this->kades)
+            ->get(route('kades.surat.download', $terbit))
+            ->assertOk();
+    }
 }

@@ -60,4 +60,13 @@ class KadesMasyarakatTest extends TestCase
             ->delete(route('admin.masyarakat.warga.destroy', $warga))
             ->assertForbidden();
     }
+
+    public function test_kades_masyarakat_search_and_rt_filter(): void
+    {
+        $this->actingAs($this->kades)
+            ->get(route('kades.masyarakat.index', ['q' => 'Siti Aminah']))
+            ->assertOk()
+            ->assertSee('Siti Aminah')
+            ->assertDontSee('Joko Prasetyo');
+    }
 }

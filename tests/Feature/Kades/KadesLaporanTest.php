@@ -100,4 +100,35 @@ class KadesLaporanTest extends TestCase
 
         $this->assertSame(LaporanStatus::DIVALIDASI_KADES, $selesaiRt->fresh()->status);
     }
+
+    public function test_kades_laporan_tabs_filters_and_invalid_state_guards(): void
+    {
+        // Filter tab 'proses' menampilkan DIINSTRUKSIKAN & DALAM_PROSES
+        $this->actingAs($this->kades)
+            ->get(route('kades.laporan.index', ['tab' => 'proses']))
+            ->assertOk()
+            ->assertSee('LAP-KDS-002')
+            ->assertSee('LAP-KDS-003');
+
+        // Route alias instruksi bekerja identik dengan approve
+        $pending = Laporan::where('nomor_laporan', 'LAP-KDS-001')->firstOrFail();
+        $this->actingAs($this->kades)
+            ->post(route('kades.laporan.instruksi', $pending), [
+                'catatan_kades' => 'Instruksi perbaikan sementara dengan batu pecah sebelum pengaspalan.',
+                'instruksi_penanggung_jawab' => 'Ketua RT',
+                'instruksi_target_selesai' => now()->addDays(4)->toDateString(),
+            ])
+            ->assertRedirect(route('kades.laporan.show', $pending));
+
+        $this->assertSame(LaporanStatus::DIINSTRUKSIKAN, $pending->fresh()->status);
+
+        // Tidak boleh approve ulang laporan yang sudah DIINSTRUKSIKAN
+        $this->actingAs($this->kades)
+            ->post(route('kades.laporan.approve', $pending), [
+                'catatan_kades' => 'Percobaan approve kedua kali seharusnya ditolak sistem.',
+                'instruksi_penanggung_jawab' => 'Tim Desa',
+                'instruksi_target_selesai' => now()->addDays(2)->toDateString(),
+            ])
+            ->assertSessionHas('error');
+    }
 }

@@ -46,4 +46,26 @@ class KadesRoutingTest extends TestCase
         $this->assertTrue(Route::has('kades.laporan.approve'));
         $this->assertTrue(Route::has('kades.surat.terbitkan'));
     }
+
+    public function test_inactive_kades_cannot_login_and_ketua_rt_is_forbidden_on_kades_pages(): void
+    {
+        $inactiveKades = User::factory()->create([
+            'email' => 'kades.off@sigap.test',
+            'password' => bcrypt('password'),
+            'is_active' => false,
+        ]);
+        $inactiveKades->assignRole(RoleName::KEPALA_DESA->value);
+
+        $this->post('/login', [
+            'email' => 'kades.off@sigap.test',
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $ketuaRt = User::factory()->create(['is_active' => true]);
+        $ketuaRt->assignRole(RoleName::KETUA_RT->value);
+
+        $this->actingAs($ketuaRt)->get(route('kades.laporan.index'))->assertForbidden();
+        $this->actingAs($ketuaRt)->get(route('kades.surat.index'))->assertForbidden();
+        $this->actingAs($ketuaRt)->get(route('kades.profil.edit'))->assertForbidden();
+    }
 }

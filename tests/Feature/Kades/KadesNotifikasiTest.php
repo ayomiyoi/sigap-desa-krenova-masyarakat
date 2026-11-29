@@ -95,5 +95,19 @@ class KadesNotifikasiTest extends TestCase
             ->assertOk()
             ->assertSee($published->judul)
             ->assertDontSee('Draf Rahasia');
+
+        Berita::create([
+            'judul' => 'Agenda Kerja Bakti Khusus',
+            'slug' => 'agenda-kerja-bakti-khusus',
+            'isi' => 'Pukul 07.00 WIB.',
+            'tipe' => 'agenda',
+            'published_at' => now()->subMinute(),
+            'user_id' => $this->kades->id,
+        ]);
+
+        $this->actingAs($this->kades)
+            ->get(route('kades.informasi.index', ['tipe' => 'agenda']))
+            ->assertOk()
+            ->assertSee('Agenda Kerja Bakti Khusus');
     }
 }

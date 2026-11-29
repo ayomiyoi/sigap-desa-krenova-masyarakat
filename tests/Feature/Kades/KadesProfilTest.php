@@ -59,4 +59,21 @@ class KadesProfilTest extends TestCase
         $this->assertNull($kades->fresh()->ttd_path);
         Storage::disk('public')->assertMissing($oldTtd);
     }
+
+    public function test_kades_profil_rejects_mismatched_password_and_invalid_ttd_file(): void
+    {
+        Storage::fake('public');
+        $this->seed(KadesTestSeeder::class);
+        $kades = User::where('email', 'kades@sigap.test')->firstOrFail();
+
+        $this->actingAs($kades)
+            ->put(route('kades.profil.update'), [
+                'name' => $kades->name,
+                'email' => $kades->email,
+                'password' => 'password123',
+                'password_confirmation' => 'berbeda999',
+                'ttd' => UploadedFile::fake()->create('bukan-gambar.pdf', 50, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors(['password', 'ttd']);
+    }
 }

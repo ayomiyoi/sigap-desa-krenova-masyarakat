@@ -62,4 +62,17 @@ class KadesDashboardTest extends TestCase
         $this->actingAs($admin)->get(route('kades.dashboard'))->assertForbidden();
         $this->assertTrue($warga->hasRole(RoleName::MASYARAKAT->value));
     }
+
+    public function test_kades_dashboard_lists_pending_laporan_and_surat_from_seeder(): void
+    {
+        Storage::fake('public');
+        $this->seed(KadesTestSeeder::class);
+        $kades = User::where('email', 'kades@sigap.test')->firstOrFail();
+
+        $this->actingAs($kades)
+            ->get(route('kades.dashboard'))
+            ->assertOk()
+            ->assertSee('LAP-KDS-001')
+            ->assertSee('Surat Keterangan Domisili');
+    }
 }
