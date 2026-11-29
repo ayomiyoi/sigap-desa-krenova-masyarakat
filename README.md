@@ -266,6 +266,31 @@ php artisan test
 
 ---
 
+## 🚀 Production Setup
+
+Sebelum men-deploy SIGAP ke server produksi, pastikan daftar pemeriksaan berikut terpenuhi:
+
+1. **Salin dan sesuaikan konfigurasi `.env` dari `.env.example`**:
+   - Pastikan `APP_ENV=production` dan `APP_DEBUG=false`.
+   - Atur `APP_URL` menggunakan domain HTTPS resmi desa agar tautan QR verifikasi dokumen surat berfungsi dari luar jaringan.
+   - Aktifkan layanan Redis dan pastikan `SESSION_DRIVER=redis`, `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`, serta `REDIS_CLIENT=predis`.
+   - Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` dari Google Cloud Console dengan redirect URI `{APP_URL}/auth/google/callback`.
+2. **Migrasi, Storage Link, & Build Aset**:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan migrate --force
+   php artisan db:seed --class=RoleSeeder --force
+   php artisan db:seed --class=PengaturanSeeder --force
+   php artisan storage:link
+   npm ci && npm run build
+   php artisan optimize
+   ```
+3. **Worker & Scheduler Cron**:
+   - Jalankan queue worker (`php artisan queue:work`) menggunakan Supervisor.
+   - Daftarkan cron scheduler setiap menit (`* * * * * php artisan schedule:run`) agar jadwal harian `backup:run` dan `backup:clean` berjalan otomatis.
+
+---
+
 ## 🤝 Panduan Kontribusi
 
 Kami sangat mengapresiasi kontribusi perbaikan dan pengembangan fitur. Silakan baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk mempelajari standar penamaan branch, format Conventional Commits, dan alur Pull Request.

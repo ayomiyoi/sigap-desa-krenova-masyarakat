@@ -66,6 +66,9 @@
                 <input type="checkbox" name="remember" value="1" class="rounded border-primary/30 text-primary focus:ring-primary/30">
                 <span>Ingat saya</span>
             </label>
+            <a href="{{ route('password.request') }}" class="text-xs font-semibold text-primary hover:text-primary-dark">
+                Lupa kata sandi?
+            </a>
         </div>
 
         <x-button type="submit" variant="primary" size="md" class="w-full" icon="log-in">
