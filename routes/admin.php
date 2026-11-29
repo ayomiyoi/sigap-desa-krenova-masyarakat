@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminLaporanController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\FasilitasController;
@@ -56,4 +57,13 @@ Route::prefix('admin')
 
         Route::get('log', [LogController::class, 'index'])->name('log.index');
         Route::get('log/akses-pribadi', [LogController::class, 'aksesPribadi'])->name('log.akses-pribadi');
+
+        Route::get('backup', [BackupController::class, 'index'])->name('backup.index');
+        Route::post('backup', [BackupController::class, 'run'])->name('backup.run');
+        Route::get('backup/download/{file}', [BackupController::class, 'download'])
+            ->where('file', '.*')
+            ->name('backup.download');
+        Route::delete('backup/{file}', [BackupController::class, 'destroy'])
+            ->where('file', '.*')
+            ->name('backup.destroy');
     });
