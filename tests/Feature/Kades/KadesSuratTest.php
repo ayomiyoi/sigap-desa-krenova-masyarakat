@@ -164,4 +164,17 @@ class KadesSuratTest extends TestCase
             ->get(route('kades.surat.download', $terbit))
             ->assertOk();
     }
+
+    public function test_kades_cannot_approve_or_terbitkan_surat_in_invalid_status(): void
+    {
+        $terbit = Surat::where('status', SuratStatus::DITERBITKAN->value)->firstOrFail();
+
+        $this->actingAs($this->kades)
+            ->post(route('kades.surat.approve', $terbit))
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->kades)
+            ->post(route('kades.surat.terbitkan', $terbit))
+            ->assertSessionHas('error');
+    }
 }

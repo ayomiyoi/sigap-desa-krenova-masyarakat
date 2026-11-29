@@ -131,4 +131,19 @@ class KadesLaporanTest extends TestCase
             ])
             ->assertSessionHas('error');
     }
+
+    public function test_kades_laporan_approve_requires_valid_catatan_and_target_date(): void
+    {
+        $pending = Laporan::where('nomor_laporan', 'LAP-KDS-001')->firstOrFail();
+
+        $this->actingAs($this->kades)
+            ->post(route('kades.laporan.approve', $pending), [
+                'catatan_kades' => 'Singkat',
+                'instruksi_penanggung_jawab' => '',
+                'instruksi_target_selesai' => '',
+            ])
+            ->assertSessionHasErrors(['catatan_kades', 'instruksi_penanggung_jawab', 'instruksi_target_selesai']);
+
+        $this->assertSame(LaporanStatus::DIAJUKAN_KE_KADES, $pending->fresh()->status);
+    }
 }

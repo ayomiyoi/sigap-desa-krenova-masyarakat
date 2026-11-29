@@ -82,4 +82,18 @@ class KadesPeninjauanTest extends TestCase
 
         $this->assertSame(LaporanStatus::DIAJUKAN_KE_KADES, $nonPeninjauan->fresh()->status);
     }
+
+    public function test_kades_peninjauan_reject_requires_catatan_minimal_10_chars(): void
+    {
+        $peninjauan = Laporan::where('status', LaporanStatus::DITINJAU_ULANG->value)->firstOrFail();
+
+        $this->actingAs($this->kades)
+            ->post(route('kades.peninjauan.proses', $peninjauan), [
+                'keputusan' => 'tolak',
+                'catatan_kades' => 'Pendek',
+            ])
+            ->assertSessionHasErrors('catatan_kades');
+
+        $this->assertSame(LaporanStatus::DITINJAU_ULANG, $peninjauan->fresh()->status);
+    }
 }
