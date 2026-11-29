@@ -105,23 +105,14 @@
                     <x-badge tone="primary">TREN</x-badge>
                 </x-slot:actions>
 
-                @php
-                    $bars = [
-                        ['day' => 'Sen', 'pct' => 42, 'val' => 4],
-                        ['day' => 'Sel', 'pct' => 65, 'val' => 7],
-                        ['day' => 'Rab', 'pct' => 54, 'val' => 5],
-                        ['day' => 'Kam', 'pct' => 82, 'val' => 9],
-                        ['day' => 'Jum', 'pct' => 68, 'val' => 7],
-                        ['day' => 'Sab', 'pct' => 48, 'val' => 5],
-                        ['day' => 'Min', 'pct' => 90, 'val' => max($totalLaporan + $totalSurat, 10)],
-                    ];
-                @endphp
-
+                @foreach ($tren as $bar)
+                    {{-- Placeholder keep clean alignment --}}
+                @endforeach
                 <div class="h-44 flex items-end justify-between gap-3 pt-6 px-1">
-                    @foreach ($bars as $bar)
+                    @foreach ($tren as $bar)
                         <div class="group relative flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                            <span class="opacity-0 group-hover:opacity-100 transition-opacity -top-1 absolute px-2 py-0.5 rounded-full bg-primary-dark text-white text-[10.5px] font-bold tabular-nums shadow-soft pointer-events-none">
-                                {{ $bar['val'] }}
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity -top-1 absolute px-2 py-0.5 rounded-full bg-primary-dark text-white text-[10.5px] font-bold tabular-nums shadow-soft pointer-events-none whitespace-nowrap">
+                                {{ $bar['val'] }} (L:{{ $bar['laporan'] }}/S:{{ $bar['surat'] }})
                             </span>
                             <div
                                 style="height: {{ $bar['pct'] }}%"
@@ -162,5 +153,76 @@
                 </div>
             </x-card>
         </div>
+    </div>
+
+    {{-- Section Breakdown Status + 5 Aktivitas Terbaru --}}
+    <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5" data-gsap="fade-up">
+            <x-card title="Status Laporan GIS" subtitle="Distribusi laporan warga">
+                <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    @foreach ($laporanStatusCounts as $row)
+                        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-primary/[0.06] last:border-b-0 text-xs">
+                            <x-badge :status="$row['enum']" />
+                            <span class="font-mono font-bold text-ink tabular-nums">{{ number_format($row['count']) }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </x-card>
+
+            <x-card title="Status Surat Digital" subtitle="Distribusi layanan persuratan">
+                <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    @foreach ($suratStatusCounts as $row)
+                        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-primary/[0.06] last:border-b-0 text-xs">
+                            <x-badge :status="$row['enum']" />
+                            <span class="font-mono font-bold text-ink tabular-nums">{{ number_format($row['count']) }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </x-card>
+        </div>
+
+        <div class="lg:col-span-5" data-gsap="fade-up">
+            <x-card title="Aktivitas & Notifikasi Terbaru" subtitle="5 pemberitahuan sistem terakhir">
+                @if ($aktivitasTerbaru->isEmpty())
+                    <x-empty-state icon="bell" title="Belum ada aktivitas terbaru" description="Notifikasi sistem terbaru akan tampil di daftar ini." />
+                @else
+                    <div class="space-y-2.5">
+                        @foreach ($aktivitasTerbaru as $notif)
+                            <div class="p-3 rounded-xl bg-primary-softer/70 ring-1 ring-primary/[0.06] text-xs space-y-0.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-ink">{{ $notif->judul }}</span>
+                                    <span class="text-[11px] text-ink-muted tabular-nums">{{ $notif->created_at?->diffForHumans() }}</span>
+                                </div>
+                                <p class="text-ink-soft">{{ $notif->pesan }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </x-card>
+        </div>
+    </div>
+
+    {{-- Widget Kesehatan Infrastruktur Sistem --}}
+    <div class="mt-5" data-gsap="fade-up">
+        <x-card title="Status Infrastruktur Sistem" subtitle="Pemantauan koneksi database, Redis, antrean, dan penyimpanan publik">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.06] flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Database</span>
+                    <x-badge :tone="$health['db'] ? 'success' : 'danger'">{{ $health['db'] ? 'Terhubung' : 'Putus' }}</x-badge>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.06] flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Redis</span>
+                    <x-badge :tone="$health['redis'] ? 'success' : 'warning'">{{ $health['redis'] ? 'Aktif' : 'Standby' }}</x-badge>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.06] flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Queue</span>
+                    <x-badge tone="primary">{{ number_format($health['queue']) }} job</x-badge>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.06] flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Storage Link</span>
+                    <x-badge :tone="$health['storage'] ? 'success' : 'warning'">{{ $health['storage'] ? 'Terhubung' : 'Belum Link' }}</x-badge>
+                </div>
+            </div>
+        </x-card>
     </div>
 @endsection

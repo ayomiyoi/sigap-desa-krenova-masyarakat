@@ -175,13 +175,51 @@
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                    {{-- Pill Indikator Notifikasi --}}
-                    <div class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/80 ring-1 ring-primary/[0.06] text-ink-soft shadow-soft">
-                        <i data-lucide="bell" class="w-4 h-4"></i>
-                        <span class="absolute top-2.5 right-2.5 flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                        </span>
+                    {{-- Pill & Dropdown Notifikasi Dinamis --}}
+                    @php
+                        $unreadCount = \App\Models\Notifikasi::query()
+                            ->where('user_id', auth()->id())
+                            ->whereNull('read_at')
+                            ->count();
+                        $latestNotifikasi = \App\Models\Notifikasi::query()
+                            ->where('user_id', auth()->id())
+                            ->latest()
+                            ->take(5)
+                            ->get();
+                    @endphp
+                    <div x-data="{ open: false }" class="relative">
+                        <button
+                            type="button"
+                            @click="open = !open"
+                            @click.outside="open = false"
+                            class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/80 ring-1 ring-primary/[0.06] text-ink-soft hover:text-primary shadow-soft cursor-pointer transition-colors"
+                            aria-label="Notifikasi"
+                        >
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                            @if ($unreadCount > 0)
+                                <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-soft">
+                                    {{ $unreadCount }}
+                                </span>
+                            @endif
+                        </button>
+
+                        <div
+                            x-show="open"
+                            x-cloak
+                            class="absolute right-0 mt-2 w-80 rounded-2xl bg-white/90 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-primary/[0.08] shadow-lift p-4 z-50 space-y-2.5"
+                        >
+                            <div class="flex items-center justify-between border-b border-primary/[0.06] pb-2">
+                                <span class="text-xs font-bold text-ink">Notifikasi ({{ $unreadCount }} belum dibaca)</span>
+                            </div>
+                            @forelse ($latestNotifikasi as $n)
+                                <div class="p-2.5 rounded-xl bg-primary-softer/70 text-xs">
+                                    <p class="font-semibold text-ink">{{ $n->judul }}</p>
+                                    <p class="text-ink-soft mt-0.5">{{ $n->pesan }}</p>
+                                </div>
+                            @empty
+                                <p class="text-xs text-ink-soft py-2 text-center">Belum ada notifikasi baru.</p>
+                            @endforelse
+                        </div>
                     </div>
 
                     {{-- Chip Profil Pengguna --}}
