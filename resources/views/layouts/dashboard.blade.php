@@ -90,6 +90,9 @@
                             ['label' => 'Kategori Laporan', 'href' => route('admin.kategori-laporan.index'), 'prefix' => '/admin/kategori-laporan', 'exact' => false, 'icon' => 'clipboard-list'],
                             ['label' => 'Jenis Surat', 'href' => route('admin.jenis-surat.index'), 'prefix' => '/admin/jenis-surat', 'exact' => false, 'icon' => 'file-text'],
                         ],
+                        'MONITORING & ARSIP' => [
+                            ['label' => 'Arsip Surat', 'href' => route('admin.surat.index'), 'prefix' => '/admin/surat', 'exact' => false, 'icon' => 'archive'],
+                        ],
                         'SISTEM & PUBLIKASI' => [
                             ['label' => 'Berita & Konten', 'href' => route('admin.berita.index'), 'prefix' => '/admin/berita', 'exact' => false, 'icon' => 'newspaper'],
                             ['label' => 'Pengaturan Desa', 'href' => route('admin.pengaturan.edit'), 'prefix' => '/admin/pengaturan-desa', 'exact' => false, 'icon' => 'settings'],

@@ -4,7 +4,12 @@
 @endphp
 
 <div class="space-y-5">
-    <x-input label="Nama Jenis Surat" name="nama" :value="$jenis->nama ?? null" placeholder="Contoh: Surat Keterangan Domisili" required />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="md:col-span-2">
+            <x-input label="Nama Jenis Surat" name="nama" :value="$jenis->nama ?? null" placeholder="Contoh: Surat Keterangan Domisili" required />
+        </div>
+        <x-input label="Kode Klasifikasi" name="kode_klasifikasi" :value="$jenis->kode_klasifikasi ?? null" placeholder="Contoh: 470" />
+    </div>
 
     <x-textarea label="Deskripsi" name="deskripsi" rows="2" :value="$jenis->deskripsi ?? null" placeholder="Keterangan kegunaan surat ini bagi warga..." />
 

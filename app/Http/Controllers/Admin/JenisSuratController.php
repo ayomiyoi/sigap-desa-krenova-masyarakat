@@ -27,6 +27,7 @@ class JenisSuratController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
+            'kode_klasifikasi' => ['nullable', 'string', 'max:32'],
             'deskripsi' => ['nullable', 'string'],
             'persyaratan' => ['nullable', 'array'],
             'persyaratan.*' => ['string', 'max:100'],
@@ -52,6 +53,7 @@ class JenisSuratController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
+            'kode_klasifikasi' => ['nullable', 'string', 'max:32'],
             'deskripsi' => ['nullable', 'string'],
             'persyaratan' => ['nullable', 'array'],
             'persyaratan.*' => ['string', 'max:100'],

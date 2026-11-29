@@ -33,7 +33,12 @@
                         @foreach ($jenis as $item)
                             <tr wire:key="surat-row-{{ $item->id }}" class="hover:bg-primary-light/30 transition-colors">
                                 <td class="px-6 py-4">
-                                    <div class="font-semibold text-ink">{{ $item->nama }}</div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-semibold text-ink">{{ $item->nama }}</span>
+                                        @if ($item->kode_klasifikasi)
+                                            <x-badge tone="primary">{{ $item->kode_klasifikasi }}</x-badge>
+                                        @endif
+                                    </div>
                                     <div class="text-xs font-mono text-ink-muted">{{ $item->slug }}</div>
                                 </td>
                                 <td class="px-6 py-4 text-xs text-ink-soft tabular-nums">{{ count($item->persyaratan ?? []) }} syarat</td>
@@ -44,6 +49,7 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-2">
+                                        <x-button type="button" wire:click="openPreviewModal({{ $item->id }})" variant="ghost" size="sm" icon="eye">Template</x-button>
                                         <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil">Edit</x-button>
                                         <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10 hover:text-danger">Hapus</x-button>
                                     </div>
@@ -76,10 +82,18 @@
 
     <x-modal :show="$showFormModal" :title="$editingId ? 'Edit Jenis Surat' : 'Tambah Jenis Surat'" maxWidth="xl">
         <form wire:submit="save" class="space-y-4">
-            <div>
-                <label class="block text-xs font-semibold text-ink mb-1.5">Nama Jenis Surat <span class="text-danger">*</span></label>
-                <input type="text" wire:model="nama" placeholder="Contoh: Surat Keterangan Domisili" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                @error('nama') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Nama Jenis Surat <span class="text-danger">*</span></label>
+                    <input type="text" wire:model="nama" placeholder="Contoh: Surat Keterangan Domisili" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('nama') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Kode Klasifikasi</label>
+                    <input type="text" wire:model="kode_klasifikasi" placeholder="Contoh: 470" class="w-full h-10 px-4 rounded-full bg-white ring-1 ring-primary/[0.12] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    @error('kode_klasifikasi') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <div>
@@ -119,7 +133,8 @@
 
             <div>
                 <label class="block text-xs font-semibold text-ink mb-1.5">Template Isi Surat (Opsional)</label>
-                <textarea wire:model="template_isi" rows="4" placeholder="Template paragraf isi surat..." class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+                <textarea wire:model="template_isi" rows="4" placeholder="Contoh: Menerangkan bahwa &#123;&#123; $warga->nama &#125;&#125; mengajukan surat untuk &#123;&#123; $data_isian.keperluan &#125;&#125;." class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+                <p class="mt-1 text-[11px] text-ink-soft">Variabel didukung: <code>&#123;&#123; $warga->nama &#125;&#125;</code>, <code>&#123;&#123; $warga->nik &#125;&#125;</code>, <code>&#123;&#123; $data_isian.keperluan &#125;&#125;</code>.</p>
             </div>
 
             <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
@@ -135,6 +150,19 @@
                 </x-button>
             </div>
         </form>
+    </x-modal>
+
+    <x-modal :show="$showPreviewModal" :title="'Pratinjau Template — ' . $previewTitle" subtitle="Tampilan teks dasar template (read-only)" maxWidth="lg">
+        <div class="space-y-4">
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.06]">
+                <span class="text-xs text-ink-soft">Format Nomor Contoh</span>
+                <span class="font-mono text-xs font-semibold text-primary">{{ $previewKode }}/0001/{{ strtoupper((string) pengaturan('kode_desa', 'DS-CONTOH')) }}/{{ now()->year }}</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-white ring-1 ring-primary/[0.08] text-sm text-ink whitespace-pre-line leading-relaxed">{{ $previewBody }}</div>
+            <div class="flex justify-end pt-3 border-t border-primary/[0.06]">
+                <x-button type="button" wire:click="closeModals" variant="outline" size="md">Tutup</x-button>
+            </div>
+        </div>
     </x-modal>
 
     <x-modal :show="$showDeleteModal" title="Hapus Jenis Surat?" maxWidth="md">

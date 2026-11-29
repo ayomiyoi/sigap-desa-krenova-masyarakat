@@ -12,6 +12,7 @@ class JenisSurat extends Model
     protected $fillable = [
         'nama',
         'slug',
+        'kode_klasifikasi',
         'deskripsi',
         'persyaratan',
         'template_isi',

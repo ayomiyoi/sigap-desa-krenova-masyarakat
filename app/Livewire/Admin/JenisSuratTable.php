@@ -20,13 +20,23 @@ class JenisSuratTable extends Component
 
     public bool $showDeleteModal = false;
 
+    public bool $showPreviewModal = false;
+
     public ?int $editingId = null;
 
     public ?int $deleteId = null;
 
     public string $deleteName = '';
 
+    public string $previewTitle = '';
+
+    public string $previewKode = '';
+
+    public string $previewBody = '';
+
     public string $nama = '';
+
+    public string $kode_klasifikasi = '';
 
     public string $deskripsi = '';
 
@@ -50,11 +60,21 @@ class JenisSuratTable extends Component
 
         $this->editingId = $item->id;
         $this->nama = $item->nama;
+        $this->kode_klasifikasi = $item->kode_klasifikasi ?? '';
         $this->deskripsi = $item->deskripsi ?? '';
         $this->persyaratan = count($item->persyaratan ?? []) > 0 ? array_values($item->persyaratan) : [''];
         $this->template_isi = $item->template_isi ?? '';
         $this->aktif = (bool) $item->aktif;
         $this->showFormModal = true;
+    }
+
+    public function openPreviewModal(int $id): void
+    {
+        $item = JenisSurat::findOrFail($id);
+        $this->previewTitle = $item->nama;
+        $this->previewKode = $item->kode_klasifikasi ?: '470';
+        $this->previewBody = $item->template_isi ?: 'Belum ada template isi khusus (menggunakan narasi standar surat desa).';
+        $this->showPreviewModal = true;
     }
 
     public function addSyarat(): void
@@ -78,6 +98,7 @@ class JenisSuratTable extends Component
     {
         $validated = $this->validate([
             'nama' => ['required', 'string', 'max:100'],
+            'kode_klasifikasi' => ['nullable', 'string', 'max:32'],
             'deskripsi' => ['nullable', 'string'],
             'persyaratan' => ['nullable', 'array'],
             'persyaratan.*' => ['nullable', 'string', 'max:100'],
@@ -93,6 +114,7 @@ class JenisSuratTable extends Component
         $payload = [
             'nama' => $validated['nama'],
             'slug' => $this->generateUniqueSlug($validated['nama'], $this->editingId),
+            'kode_klasifikasi' => ($validated['kode_klasifikasi'] ?? '') !== '' ? $validated['kode_klasifikasi'] : null,
             'deskripsi' => $validated['deskripsi'] !== '' ? $validated['deskripsi'] : null,
             'persyaratan' => $cleanPersyaratan,
             'template_isi' => $validated['template_isi'] !== '' ? $validated['template_isi'] : null,
@@ -155,6 +177,7 @@ class JenisSuratTable extends Component
     {
         $this->showFormModal = false;
         $this->showDeleteModal = false;
+        $this->showPreviewModal = false;
         $this->resetForm();
     }
 
@@ -164,7 +187,11 @@ class JenisSuratTable extends Component
         $this->editingId = null;
         $this->deleteId = null;
         $this->deleteName = '';
+        $this->previewTitle = '';
+        $this->previewKode = '';
+        $this->previewBody = '';
         $this->nama = '';
+        $this->kode_klasifikasi = '';
         $this->deskripsi = '';
         $this->persyaratan = ['Fotokopi KTP', 'Fotokopi KK'];
         $this->template_isi = '';
