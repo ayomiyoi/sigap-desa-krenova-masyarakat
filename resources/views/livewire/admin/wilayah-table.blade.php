@@ -122,9 +122,26 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-ink mb-1.5">Data Poligon GeoJSON (Opsional)</label>
-                <textarea wire:model="geojson" rows="5" placeholder='{"type":"Polygon","coordinates":[...]}' class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="block text-xs font-semibold text-ink">Editor Peta Batas Wilayah &amp; GeoJSON (Polygon / MultiPolygon)</label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.SigapWilayahEditor?.startDraw()" class="px-3 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold hover:bg-primary-light/80 cursor-pointer">
+                            Gambar Polygon
+                        </button>
+                        <label class="px-3 py-1.5 rounded-full bg-white ring-1 ring-primary/[0.12] text-xs font-semibold text-ink hover:bg-primary-softer cursor-pointer">
+                            Import .geojson
+                            <input type="file" accept=".geojson,.json" onchange="window.SigapWilayahEditor?.importFile(event)" class="sr-only">
+                        </label>
+                        <button type="button" onclick="window.SigapWilayahEditor?.clearGeojson()" class="px-3 py-1.5 rounded-full bg-danger/10 text-danger text-xs font-semibold hover:bg-danger/20 cursor-pointer">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div wire:ignore id="wilayah-map-editor" class="w-full h-56 rounded-2xl ring-1 ring-primary/[0.12] bg-primary-softer overflow-hidden"></div>
+
+                <textarea id="wilayah-geojson-input" wire:model="geojson" rows="4" placeholder='{"type":"Polygon","coordinates":[[[110.1,-7.1],[110.2,-7.1],[110.2,-7.2],[110.1,-7.1]]]}' class="w-full p-4 rounded-2xl bg-white ring-1 ring-primary/[0.12] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
                 @error('geojson') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
             </div>
 

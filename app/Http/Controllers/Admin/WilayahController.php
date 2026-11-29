@@ -32,11 +32,19 @@ class WilayahController extends Controller
             'nama' => ['required', 'string', 'max:100'],
             'parent_id' => ['nullable', 'exists:wilayah,id'],
             'kode' => ['nullable', 'string', 'max:32', 'unique:wilayah,kode'],
-            'geojson' => ['nullable', 'json'],
+            'geojson' => [
+                'nullable',
+                'json',
+                function (string $attribute, mixed $value, callable $fail): void {
+                    if (filled($value) && Wilayah::extractValidPolygonGeometry((string) $value) === null) {
+                        $fail('GeoJSON harus bertipe Polygon atau MultiPolygon.');
+                    }
+                },
+            ],
         ]);
 
         if (isset($data['geojson']) && is_string($data['geojson'])) {
-            $data['geojson'] = json_decode($data['geojson'], true);
+            $data['geojson'] = Wilayah::extractValidPolygonGeometry($data['geojson']);
         }
 
         Wilayah::create($data);
@@ -60,11 +68,19 @@ class WilayahController extends Controller
             'nama' => ['required', 'string', 'max:100'],
             'parent_id' => ['nullable', 'exists:wilayah,id', Rule::notIn([$wilayah->id])],
             'kode' => ['nullable', 'string', 'max:32', Rule::unique('wilayah', 'kode')->ignore($wilayah->id)],
-            'geojson' => ['nullable', 'json'],
+            'geojson' => [
+                'nullable',
+                'json',
+                function (string $attribute, mixed $value, callable $fail): void {
+                    if (filled($value) && Wilayah::extractValidPolygonGeometry((string) $value) === null) {
+                        $fail('GeoJSON harus bertipe Polygon atau MultiPolygon.');
+                    }
+                },
+            ],
         ]);
 
         if (isset($data['geojson']) && is_string($data['geojson'])) {
-            $data['geojson'] = json_decode($data['geojson'], true);
+            $data['geojson'] = Wilayah::extractValidPolygonGeometry($data['geojson']);
         }
 
         $wilayah->update($data);
@@ -75,6 +91,10 @@ class WilayahController extends Controller
 
     public function destroy(Wilayah $wilayah): RedirectResponse
     {
+        if ($wilayah->hasBlockingRelations()) {
+            return back()->with('error', 'Wilayah tidak dapat dihapus karena masih memiliki sub-wilayah atau data terkait.');
+        }
+
         try {
             $wilayah->delete();
 

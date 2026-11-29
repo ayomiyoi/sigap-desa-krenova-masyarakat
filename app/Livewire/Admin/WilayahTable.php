@@ -43,6 +43,7 @@ class WilayahTable extends Component
     {
         $this->resetForm();
         $this->showFormModal = true;
+        $this->dispatch('sigap-wilayah-modal-opened');
     }
 
     public function openEditModal(int $id): void
@@ -59,6 +60,7 @@ class WilayahTable extends Component
             ? (string) json_encode($item->geojson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
             : '';
         $this->showFormModal = true;
+        $this->dispatch('sigap-wilayah-modal-opened');
     }
 
     public function save(): void
@@ -72,7 +74,15 @@ class WilayahTable extends Component
                 $this->editingId ? Rule::notIn([$this->editingId]) : null,
             ]),
             'kode' => ['nullable', 'string', 'max:32', Rule::unique('wilayah', 'kode')->ignore($this->editingId)],
-            'geojson' => ['nullable', 'json'],
+            'geojson' => [
+                'nullable',
+                'json',
+                function (string $attribute, mixed $value, callable $fail): void {
+                    if (filled($value) && Wilayah::extractValidPolygonGeometry((string) $value) === null) {
+                        $fail('GeoJSON harus bertipe Polygon atau MultiPolygon dengan koordinat valid.');
+                    }
+                },
+            ],
         ]);
 
         $payload = [
@@ -80,7 +90,7 @@ class WilayahTable extends Component
             'nama' => $validated['nama'],
             'parent_id' => $validated['parent_id'] !== '' ? (int) $validated['parent_id'] : null,
             'kode' => $validated['kode'] !== '' ? $validated['kode'] : null,
-            'geojson' => ! empty($validated['geojson']) ? json_decode($validated['geojson'], true) : null,
+            'geojson' => Wilayah::extractValidPolygonGeometry($validated['geojson'] ?? null),
         ];
 
         if ($this->editingId) {
@@ -113,6 +123,14 @@ class WilayahTable extends Component
 
         try {
             $item = Wilayah::findOrFail($this->deleteId);
+
+            if ($item->hasBlockingRelations()) {
+                $this->closeModals();
+                $this->toastError('Wilayah tidak dapat dihapus karena masih memiliki sub-wilayah atau data warga/laporan/surat terkait.');
+
+                return;
+            }
+
             $nama = $item->nama;
             $item->delete();
             $this->closeModals();
