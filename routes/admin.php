@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminLaporanController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\JenisSuratController;
@@ -29,6 +30,9 @@ Route::prefix('admin')
 
         Route::get('pengaturan-desa', [PengaturanDesaController::class, 'edit'])->name('pengaturan.edit');
         Route::put('pengaturan-desa', [PengaturanDesaController::class, 'update'])->name('pengaturan.update');
+
+        Route::get('laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
+        Route::get('laporan/export', [AdminLaporanController::class, 'exportCsv'])->name('laporan.export');
 
         Route::get('surat', [SuratController::class, 'index'])->name('surat.index');
         Route::get('surat/{surat}', [SuratController::class, 'show'])->name('surat.show');
