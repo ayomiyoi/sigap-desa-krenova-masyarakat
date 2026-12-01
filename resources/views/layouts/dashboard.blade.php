@@ -195,6 +195,7 @@
                             ->latest()
                             ->take(5)
                             ->get();
+                        $isMasyarakatNotifikasi = (auth()->user()?->hasRole('masyarakat') ?? false);
                     @endphp
                     <div x-data="{ open: false }" class="relative">
                         <button
@@ -217,17 +218,43 @@
                             x-cloak
                             class="absolute right-0 mt-2 w-80 rounded-2xl bg-white/90 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-primary/[0.08] shadow-lift p-4 z-50 space-y-2.5"
                         >
-                            <div class="flex items-center justify-between border-b border-primary/[0.06] pb-2">
+                            <div class="flex items-center justify-between border-b border-primary/[0.06] pb-2 gap-2">
                                 <span class="text-xs font-bold text-ink">Notifikasi ({{ $unreadCount }} belum dibaca)</span>
+                                @if ((auth()->user()?->hasRole('masyarakat') ?? false) && $unreadCount > 0)
+                                    <form method="POST" action="{{ route('masyarakat.notifikasi.baca-semua') }}">
+                                        @csrf
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-light/80 text-primary text-[11px] font-bold ring-1 ring-primary/15 hover:bg-primary-light transition-colors cursor-pointer">
+                                            <i data-lucide="check-check" class="w-3 h-3"></i>
+                                            <span>Tandai Semua Dibaca</span>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                             @forelse ($latestNotifikasi as $n)
-                                <div class="p-2.5 rounded-xl bg-primary-softer/70 text-xs">
-                                    <p class="font-semibold text-ink">{{ $n->judul }}</p>
-                                    <p class="text-ink-soft mt-0.5">{{ $n->pesan }}</p>
-                                </div>
+                                @if ($isMasyarakatNotifikasi)
+                                    <a href="{{ route('masyarakat.notifikasi.show', $n) }}" wire:navigate class="block p-2.5 rounded-xl bg-primary-softer/70 text-xs group {{ $n->read_at === null ? 'ring-1 ring-primary/15' : '' }}">
+                                    <div class="flex items-start gap-2">
+                                        @if ($n->read_at === null)
+                                            <span class="w-2 h-2 rounded-full bg-primary shrink-0 mt-1"></span>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-ink group-hover:text-primary transition-colors">{{ $n->judul }}</p>
+                                            <p class="text-ink-soft mt-0.5 leading-relaxed">{{ $n->pesan }}</p>
+                                        </div>
+                                        </div>
+                                    </a>
+                                @else
+                                    <div class="p-2.5 rounded-xl bg-primary-softer/70 text-xs">
+                                        <p class="font-semibold text-ink">{{ $n->judul }}</p>
+                                        <p class="text-ink-soft mt-0.5">{{ $n->pesan }}</p>
+                                    </div>
+                                @endif
                             @empty
                                 <p class="text-xs text-ink-soft py-2 text-center">Belum ada notifikasi baru.</p>
                             @endforelse
+                            <a href="{{ route('masyarakat.notifikasi.index') }}" wire:navigate class="block text-center text-xs font-semibold text-primary hover:underline">
+                                Lihat Semua Notifikasi
+                            </a>
                         </div>
                     </div>
 

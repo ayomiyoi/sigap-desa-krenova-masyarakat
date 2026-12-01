@@ -7,6 +7,10 @@
     'helper' => null,
 ])
 
+@php
+    $dotName = trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
+@endphp
+
 <div>
     @if ($label)
         <label for="{{ $name }}" class="block text-xs font-semibold text-ink mb-1.5">
@@ -24,15 +28,15 @@
         @if ($required) required @endif
         {{ $attributes->merge([
             'class' => 'w-full p-4 rounded-2xl bg-white/90 text-sm text-ink placeholder-ink-muted ring-1 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all '
-                .($errors->has($name) ? 'ring-danger/50' : 'ring-primary/[0.12]'),
+                .($errors->has($dotName) ? 'ring-danger/50' : 'ring-primary/[0.12]'),
         ]) }}
-    >{{ old($name, $value) }}</textarea>
+    >{{ old($dotName, $value) }}</textarea>
 
     @if ($helper)
         <p class="mt-1.5 text-xs text-ink-soft">{{ $helper }}</p>
     @endif
 
-    @error($name)
+    @error($dotName)
         <p class="mt-1.5 text-xs text-danger font-medium">{{ $message }}</p>
     @enderror
 </div>

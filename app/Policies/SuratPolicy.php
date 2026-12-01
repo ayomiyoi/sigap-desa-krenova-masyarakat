@@ -40,6 +40,13 @@ class SuratPolicy
         ]);
     }
 
+    public function update(User $user, Surat $surat): bool
+    {
+        return $user->hasRole(RoleName::MASYARAKAT->value)
+            && $surat->user_id === $user->id
+            && $surat->status === SuratStatus::DRAFT;
+    }
+
     public function download(User $user, Surat $surat): bool
     {
         if ($user->hasAnyRole([RoleName::ADMIN->value, RoleName::KEPALA_DESA->value])) {

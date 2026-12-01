@@ -42,4 +42,10 @@ class LaporanPolicy
             && $user->rt_id !== null
             && $laporan->rt_id === $user->rt_id;
     }
+
+    public function requestPeninjauan(User $user, Laporan $laporan): bool
+    {
+        return $user->hasRole(RoleName::MASYARAKAT->value)
+            && $laporan->user_id === $user->id;
+    }
 }

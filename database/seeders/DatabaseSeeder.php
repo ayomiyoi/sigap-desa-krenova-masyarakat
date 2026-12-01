@@ -26,7 +26,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->isLocal()) {
-            $this->call(KadesTestSeeder::class);
+            $this->call([
+                KadesTestSeeder::class,
+                MasyarakatTestSeeder::class,
+            ]);
         }
     }
 }

@@ -191,7 +191,7 @@ class PdfTemplateBuilderTest extends TestCase
         // 1. User non-admin membuka katalog layanan & halaman form
         $this->actingAs($wargaUser)
             ->get(route('dashboard'))
-            ->assertRedirect(route('surat.layanan.index'));
+            ->assertRedirect(route('masyarakat.dashboard'));
 
         $this->actingAs($wargaUser)
             ->get(route('surat.layanan.index'))

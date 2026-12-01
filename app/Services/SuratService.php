@@ -320,7 +320,7 @@ class SuratService
         $extraIsian = [];
         if (is_array($surat->data_isian)) {
             foreach ($surat->data_isian as $key => $val) {
-                if ($key === '_pemohon') {
+                if (str_starts_with((string) $key, '_')) {
                     continue;
                 }
                 $extraIsian[$key] = $val;
@@ -380,7 +380,11 @@ class SuratService
         $pemohon = $pemohonOverride ?? $this->resolvePemohonProfile($warga, $surat->user, $surat->rt, $storedPemohon);
 
         $dataIsian = is_array($surat->data_isian) ? $surat->data_isian : [];
-        unset($dataIsian['_pemohon']);
+        foreach (array_keys($dataIsian) as $key) {
+            if (str_starts_with((string) $key, '_')) {
+                unset($dataIsian[$key]);
+            }
+        }
 
         $nomorResolved = $nomorTampil ?: ($surat->nomor_surat ?: 'DRAFT');
         $tanggalResolved = ($surat->tanggal_terbit ?? now())->translatedFormat('d F Y');
