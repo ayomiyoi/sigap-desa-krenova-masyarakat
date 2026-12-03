@@ -27,7 +27,7 @@
             href="{{ $tab['href'] }}"
             wire:navigate
             @class([
-                'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all',
+                'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                 'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' => $tab['active'],
                 'text-ink-soft hover:text-primary hover:bg-primary-light/60' => ! $tab['active'],
             ])

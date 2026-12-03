@@ -24,7 +24,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <x-input label="Nama Lengkap" name="name" :value="$user->name" required />
                     <x-input label="Alamat Email" name="email" type="email" :value="$user->email" required />
-                    <x-input label="No. HP / WhatsApp" name="no_hp" :value="$user->no_hp" placeholder="08xxxxxxxxxx" helper="Dipakai untuk notifikasi status laporan dan pengajuan surat." />
+                    <x-phone-input label="No. HP / WhatsApp" name="no_hp" :value="$user->no_hp" helper="Pilih kode negara, lalu masukkan nomor tanpa awalan 0. Dipakai untuk notifikasi status laporan dan pengajuan surat." />
                 </div>
             </x-card>
 

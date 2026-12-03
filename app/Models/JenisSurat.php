@@ -94,6 +94,7 @@ class JenisSurat extends Model
      *     use_header_judul: bool,
      *     use_biodata_table: bool,
      *     use_ttd_kades: bool,
+     *     use_ttd_pemohon: bool,
      *     paper_size: string
      * }
      */
@@ -109,6 +110,8 @@ class JenisSurat extends Model
                 ? (bool) $raw['use_biodata_table']
                 : blank($this->template_html),
             'use_ttd_kades' => array_key_exists('use_ttd_kades', $raw) ? (bool) $raw['use_ttd_kades'] : true,
+            // FR-14 — tanda tangan pemohon hanya diminta bila template surat memerlukannya.
+            'use_ttd_pemohon' => array_key_exists('use_ttd_pemohon', $raw) ? (bool) $raw['use_ttd_pemohon'] : false,
             'paper_size' => in_array($paperSize, ['a4', 'f4', 'letter'], true) ? $paperSize : 'a4',
         ];
     }

@@ -46,6 +46,8 @@ class JenisSuratStudio extends Component
 
     public bool $useTtdKades = true;
 
+    public bool $useTtdPemohon = false;
+
     public string $paperSize = 'a4';
 
     public ?string $sourcePdfPath = null;
@@ -87,6 +89,7 @@ class JenisSuratStudio extends Component
             $this->useHeaderJudul = $settings['use_header_judul'];
             $this->useBiodataTable = $settings['use_biodata_table'];
             $this->useTtdKades = $settings['use_ttd_kades'];
+            $this->useTtdPemohon = (bool) ($settings['use_ttd_pemohon'] ?? false);
             $this->paperSize = $settings['paper_size'];
 
             $this->formFields = $jenis->effectiveFormFields();
@@ -99,6 +102,7 @@ class JenisSuratStudio extends Component
                     'use_kop_desa' => $this->useKopDesa,
                     'use_header_judul' => $this->useHeaderJudul,
                     'use_ttd_kades' => $this->useTtdKades,
+                    'use_ttd_pemohon' => $this->useTtdPemohon,
                     'paper_size' => $this->paperSize,
                 ]);
                 $this->templateHtml = $converted['template_html'];
@@ -156,6 +160,7 @@ class JenisSuratStudio extends Component
                 'use_kop_desa' => ! $keepRawHeader,
                 'use_header_judul' => ! $keepRawHeader,
                 'use_ttd_kades' => $this->useTtdKades,
+                'use_ttd_pemohon' => $this->useTtdPemohon,
                 'paper_size' => $this->paperSize,
             ]);
 
@@ -173,6 +178,7 @@ class JenisSuratStudio extends Component
             $this->useHeaderJudul = (bool) $imported['template_settings']['use_header_judul'];
             $this->useBiodataTable = (bool) $imported['template_settings']['use_biodata_table'];
             $this->useTtdKades = (bool) $imported['template_settings']['use_ttd_kades'];
+            $this->useTtdPemohon = (bool) ($imported['template_settings']['use_ttd_pemohon'] ?? false);
             $this->sourcePdfPath = $imported['source_pdf_path'];
             $this->pdfUpload = null;
 
@@ -328,6 +334,7 @@ HTML;
             'use_header_judul' => $this->useHeaderJudul,
             'use_biodata_table' => $this->useBiodataTable,
             'use_ttd_kades' => $this->useTtdKades,
+            'use_ttd_pemohon' => $this->useTtdPemohon,
             'paper_size' => $this->paperSize,
         ];
 

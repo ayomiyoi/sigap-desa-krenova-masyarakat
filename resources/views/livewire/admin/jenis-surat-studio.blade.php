@@ -214,7 +214,7 @@
                 </x-slot:actions>
 
                 {{-- Toggle Tata Letak DomPDF --}}
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4 p-3 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.08] text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 mb-4 p-3 rounded-2xl bg-primary-softer/70 ring-1 ring-primary/[0.08] text-xs">
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
                         <input type="checkbox" wire:model.live="useKopDesa" @change="schedulePreview(80)" class="rounded border-primary/30 text-primary">
                         <span>Kop Desa</span>
@@ -230,6 +230,10 @@
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
                         <input type="checkbox" wire:model.live="useTtdKades" @change="schedulePreview(80)" class="rounded border-primary/30 text-primary">
                         <span>TTD &amp; QR</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" wire:model.live="useTtdPemohon" @change="schedulePreview(80)" class="rounded border-primary/30 text-primary">
+                        <span>TTD Pemohon</span>
                     </label>
                     <select wire:model.live="paperSize" @change="schedulePreview(80)" class="h-8 px-2.5 rounded-full bg-white ring-1 ring-primary/[0.12] text-xs font-medium">
                         <option value="a4">Kertas A4</option>
@@ -606,6 +610,7 @@
                             use_header_judul: Boolean(this.$wire.useHeaderJudul),
                             use_biodata_table: Boolean(this.$wire.useBiodataTable),
                             use_ttd_kades: Boolean(this.$wire.useTtdKades),
+                            use_ttd_pemohon: Boolean(this.$wire.useTtdPemohon),
                             paper_size: this.$wire.paperSize || 'a4',
                         },
                         form_fields: this.$wire.formFields || [],

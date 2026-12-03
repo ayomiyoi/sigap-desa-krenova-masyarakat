@@ -16,28 +16,34 @@
 
         <x-card title="Arsip Surat Terbit" subtitle="Cari dan unduh ulang surat resmi yang telah disetujui Kepala Desa">
             <form method="GET" action="{{ route('masyarakat.arsip.index') }}" class="flex flex-wrap items-end gap-3 mb-5">
-                <x-select label="Jenis Surat" name="jenis_surat_id">
-                    <option value="">Semua Jenis</option>
-                    @foreach ($jenisList as $jenis)
-                        <option value="{{ $jenis->id }}" @selected((string) request('jenis_surat_id') === (string) $jenis->id)>{{ $jenis->nama }}</option>
-                    @endforeach
-                </x-select>
+                <div class="w-full sm:w-52">
+                    <x-select label="Jenis Surat" name="jenis_surat_id">
+                        <option value="">Semua Jenis</option>
+                        @foreach ($jenisList as $jenis)
+                            <option value="{{ $jenis->id }}" @selected((string) request('jenis_surat_id') === (string) $jenis->id)>{{ $jenis->nama }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
 
-                <x-select label="Tahun Terbit" name="tahun">
-                    <option value="">Semua Tahun</option>
-                    @foreach ($availableYears as $tahun)
-                        <option value="{{ $tahun }}" @selected((string) request('tahun') === (string) $tahun)>{{ $tahun }}</option>
-                    @endforeach
-                </x-select>
+                <div class="w-full sm:w-36">
+                    <x-select label="Tahun Terbit" name="tahun">
+                        <option value="">Semua Tahun</option>
+                        @foreach ($availableYears as $tahun)
+                            <option value="{{ $tahun }}" @selected((string) request('tahun') === (string) $tahun)>{{ $tahun }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
 
-                <div class="min-w-[220px] flex-1">
+                <div class="w-full sm:min-w-[220px] sm:flex-1">
                     <x-input label="Cari Arsip" name="q" :value="request('q')" placeholder="Nomor surat atau nama surat..." />
                 </div>
 
-                <x-button type="submit" variant="primary" size="md" icon="search">Filter</x-button>
-                @if (request()->hasAny(['jenis_surat_id', 'tahun', 'q']))
-                    <x-button :href="route('masyarakat.arsip.index')" :navigate="true" variant="ghost" size="md" icon="rotate-ccw">Reset</x-button>
-                @endif
+                <div class="flex w-full items-center gap-2 sm:w-auto">
+                    <x-button type="submit" variant="primary" size="md" icon="search" class="flex-1 sm:flex-none">Filter</x-button>
+                    @if (request()->hasAny(['jenis_surat_id', 'tahun', 'q']))
+                        <x-button :href="route('masyarakat.arsip.index')" :navigate="true" variant="ghost" size="md" icon="rotate-ccw" class="flex-1 sm:flex-none">Reset</x-button>
+                    @endif
+                </div>
             </form>
 
             @forelse ($arsipList as $surat)

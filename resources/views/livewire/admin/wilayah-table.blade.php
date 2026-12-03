@@ -13,7 +13,7 @@
 
             <select
                 wire:model.live="tipeFilter"
-                class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
                 <option value="">Semua Tingkat</option>
                 <option value="desa">Desa</option>

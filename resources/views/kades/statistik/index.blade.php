@@ -7,11 +7,12 @@
 @section('content')
     <div class="space-y-5" data-gsap="fade-up">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex p-1 rounded-full bg-white/75 backdrop-blur-xl ring-1 ring-primary/[0.08] shadow-soft gap-1">
+            <div class="inline-flex flex-wrap max-w-full p-1 rounded-full bg-white/75 backdrop-blur-xl ring-1 ring-primary/[0.08] shadow-soft gap-1">
                 @foreach ([7 => '7 Hari', 30 => '30 Hari', 90 => '90 Hari'] as $pVal => $pLabel)
                     <a
                         href="{{ route('kades.statistik.index', ['periode' => $pVal]) }}"
                         wire:navigate
+                        @if ($periode === $pVal) aria-current="page" @endif
                         @class([
                             'px-4 py-2 rounded-full text-xs font-semibold transition-all',
                             'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' => $periode === $pVal,
@@ -23,7 +24,7 @@
                 @endforeach
             </div>
 
-            <x-button :href="route('kades.statistik.export', ['periode' => $periode])" variant="outline" size="md" icon="download">
+            <x-button :href="route('kades.statistik.export', ['periode' => $periode])" variant="outline" size="md" icon="download" class="w-full sm:w-auto">
                 Ekspor Rekap CSV
             </x-button>
         </div>

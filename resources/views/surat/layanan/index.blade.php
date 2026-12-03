@@ -55,11 +55,11 @@
                                 {{ $item->deskripsi ?: 'Pengajuan surat keterangan resmi desa dengan pratinjau PDF live.' }}
                             </p>
 
-                            <div class="mt-4 pt-3 border-t border-primary/[0.06] flex items-center justify-between gap-3">
-                                <span class="text-[11px] text-ink-soft tabular-nums">
+                            <div class="mt-4 pt-3 border-t border-primary/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+                                <span class="text-[11px] text-ink-soft tabular-nums min-w-0">
                                     {{ count($item->effectiveFormFields()) }} kolom isian · {{ count($item->persyaratan ?? []) }} syarat
                                 </span>
-                                <x-button :href="route('surat.layanan.create', $item)" variant="primary" size="sm" iconEnd="arrow-right">
+                                <x-button :href="route('surat.layanan.create', $item)" variant="primary" size="sm" iconEnd="arrow-right" class="shrink-0">
                                     Isi Form
                                 </x-button>
                             </div>
@@ -84,7 +84,7 @@
                         description="Surat yang telah Anda kirim dari formulir di atas akan muncul di sini beserta pratinjau PDF resminya."
                     />
                 @else
-                    <div class="overflow-x-auto">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -135,6 +135,48 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="md:hidden divide-y divide-primary/[0.06]">
+                        @foreach ($riwayatSurat as $surat)
+                            @php
+                                $pemohonArr = is_array($surat->data_isian['_pemohon'] ?? null) ? $surat->data_isian['_pemohon'] : [];
+                                $ringkasIsian = collect($surat->data_isian ?? [])
+                                    ->except(['_pemohon'])
+                                    ->filter(fn ($v) => is_scalar($v) && trim((string) $v) !== '')
+                                    ->take(2)
+                                    ->map(fn ($v, $k) => ucwords(str_replace('_', ' ', (string) $k)).': '.(string) $v)
+                                    ->implode(' · ');
+                            @endphp
+                            <div class="p-4 space-y-2.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-sm text-ink">{{ $surat->jenis?->nama ?? '-' }}</p>
+                                        <p class="font-mono text-[11px] text-ink-muted mt-0.5">{{ $surat->nomor_surat ?? 'Menunggu Penomoran' }}</p>
+                                    </div>
+                                    <x-badge :status="$surat->status" />
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                                    <span class="font-medium text-ink">{{ $pemohonArr['nama'] ?? $surat->user?->name ?? '-' }}</span>
+                                    <span aria-hidden="true">&middot;</span>
+                                    <span>{{ $surat->rt?->nama ?? '-' }}</span>
+                                    <span aria-hidden="true">&middot;</span>
+                                    <span class="tabular-nums">{{ $surat->tanggal_pengajuan?->format('d M Y H:i') }}</span>
+                                </div>
+
+                                <p class="text-xs text-ink-soft">{{ $ringkasIsian ?: 'Data standar pemohon' }}</p>
+
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <x-button :href="route('surat.layanan.show', $surat)" variant="secondary" size="sm" icon="eye" class="flex-1">
+                                        Cek Data &amp; PDF
+                                    </x-button>
+                                    <x-button :href="route('surat.layanan.pdf', $surat)" target="_blank" variant="outline" size="sm" icon="file-search">
+                                        PDF
+                                    </x-button>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
 
                     @if ($riwayatSurat->hasPages())

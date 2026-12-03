@@ -56,7 +56,10 @@
         currentSearch: window.location.search
     }"
     x-on:toggle-admin-sidebar.window="mobileOpen = !mobileOpen"
+    x-on:keydown.escape.window="mobileOpen = false"
+    x-on:resize.window.debounce.150ms="if (window.innerWidth >= 1024) mobileOpen = false"
     x-on:livewire:navigated.window="currentPath = window.location.pathname; currentSearch = window.location.search; mobileOpen = false"
+    x-effect="document.body.style.overflow = mobileOpen ? 'hidden' : ''; window.dispatchEvent(new CustomEvent('admin-sidebar-state', { detail: { open: mobileOpen } }))"
     class="contents"
 >
     <div
@@ -67,6 +70,8 @@
     ></div>
 
     <aside
+        id="kades-sidebar"
+        aria-label="Menu navigasi kepala desa"
         :class="[
             sidebarCollapsed ? 'lg:w-[84px]' : 'lg:w-[272px]',
             mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -75,7 +80,7 @@
     >
         {{-- Brand Header Kepala Desa --}}
         <div class="h-[76px] px-5 border-b border-primary/[0.06] flex items-center justify-between gap-2">
-            <a href="{{ route('kades.dashboard') }}" wire:navigate class="flex items-center gap-2.5 overflow-hidden">
+            <a href="{{ route('kades.dashboard') }}" wire:navigate class="flex items-center gap-2.5 overflow-hidden" aria-label="Dashboard Kepala Desa SIGAP">
                 @if ($sidebarLogoUrl)
                     <img src="{{ $sidebarLogoUrl }}" alt="Logo {{ $sidebarNamaDesa }}" class="w-9 h-9 rounded-[12px] object-contain bg-white ring-1 ring-primary/15 shrink-0">
                 @else
@@ -98,10 +103,20 @@
             <button
                 type="button"
                 @click="sidebarCollapsed = !sidebarCollapsed"
-                class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-soft hover:text-primary hover:bg-primary-light/60 transition-colors"
+                class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-soft hover:text-primary hover:bg-primary-light/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 title="Ciutkan / Perluas Sidebar"
+                aria-label="Ciutkan atau perluas sidebar"
             >
                 <i data-lucide="panel-left" class="w-4 h-4"></i>
+            </button>
+
+            <button
+                type="button"
+                @click="mobileOpen = false"
+                class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-softer text-ink-soft hover:text-primary hover:bg-primary-light/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                aria-label="Tutup menu navigasi"
+            >
+                <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
 
@@ -120,7 +135,10 @@
                                 :class="{{ $menu['match'] }}
                                     ? 'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green font-semibold'
                                     : 'text-ink-soft hover:bg-primary-light/60 hover:text-primary font-medium'"
-                                class="group flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-[12px] text-sm transition-all duration-150"
+                                :aria-current="{{ $menu['match'] }} ? 'page' : null"
+                                :aria-label="sidebarCollapsed ? '{{ $menu['label'] }}' : null"
+                                :title="sidebarCollapsed ? '{{ $menu['label'] }}' : null"
+                                class="group flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-[12px] text-sm transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                             >
                                 <span class="flex items-center gap-3 min-w-0">
                                     <i data-lucide="{{ $menu['icon'] }}" class="w-[18px] h-[18px] shrink-0"></i>
@@ -155,7 +173,9 @@
         <div class="p-3.5 border-t border-primary/[0.06]">
             <a
                 href="{{ route('home') }}"
-                class="flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-sm font-medium text-ink-soft hover:bg-primary-light/60 hover:text-primary transition-colors"
+                :aria-label="sidebarCollapsed ? 'Portal Publik Desa' : null"
+                :title="sidebarCollapsed ? 'Portal Publik Desa' : null"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-sm font-medium text-ink-soft hover:bg-primary-light/60 hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
                 <i data-lucide="globe" class="w-[18px] h-[18px] shrink-0"></i>
                 <span x-show="!sidebarCollapsed" class="truncate">Portal Publik Desa</span>

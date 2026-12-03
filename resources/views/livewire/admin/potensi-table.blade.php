@@ -5,7 +5,7 @@
                 <i data-lucide="search" class="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari potensi desa..." class="w-full h-10 pl-10 pr-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/30">
             </div>
-            <select wire:model.live="tipeFilter" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <select wire:model.live="tipeFilter" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua Tipe</option>
                 <option value="wisata">Wisata</option>
                 <option value="umkm">UMKM</option>
@@ -14,7 +14,7 @@
             </select>
         </div>
 
-        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus">
+        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus" class="w-full sm:w-auto">
             Tambah Potensi
         </x-button>
     </div>
@@ -57,6 +57,33 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="md:hidden divide-y divide-primary/[0.06]">
+                @foreach ($potensi as $item)
+                    <div wire:key="potensi-card-{{ $item->id }}" class="p-4 space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-sm text-ink">{{ $item->nama }}</p>
+                                @if ($item->kontak)
+                                    <p class="text-xs text-ink-soft mt-0.5">Kontak: {{ $item->kontak }}</p>
+                                @endif
+                            </div>
+                            <x-badge :tone="$item->aktif ? 'success' : 'neutral'">{{ $item->aktif ? 'Tampil' : 'Arsip' }}</x-badge>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
+                            <x-badge tone="primary">{{ ucfirst($item->tipe) }}</x-badge>
+                            <span class="font-mono tabular-nums">
+                                {{ ($item->latitude && $item->longitude) ? "{$item->latitude}, {$item->longitude}" : 'Koordinat belum diisi' }}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil" class="flex-1">Edit</x-button>
+                            <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10">Hapus</x-button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
             @if ($potensi->hasPages())
                 <div class="px-6 py-4 border-t border-primary/[0.06]">{{ $potensi->links() }}</div>
             @endif

@@ -67,26 +67,26 @@
                 <input type="hidden" name="view" value="map">
             @endif
 
-            <select name="rt_id" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink">
+            <select name="rt_id" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua Wilayah RT</option>
                 @foreach ($rtList as $rt)
                     <option value="{{ $rt->id }}" @selected((string) request('rt_id') === (string) $rt->id)>{{ $rt->nama }}</option>
                 @endforeach
             </select>
 
-            <select name="kategori_id" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink">
+            <select name="kategori_id" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua Kategori</option>
                 @foreach ($kategoriList as $kat)
                     <option value="{{ $kat->id }}" @selected((string) request('kategori_id') === (string) $kat->id)>{{ $kat->nama }}</option>
                 @endforeach
             </select>
 
-            <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink" aria-label="Dari tanggal">
-            <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink" aria-label="Sampai tanggal">
+            <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30" aria-label="Dari tanggal">
+            <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30" aria-label="Sampai tanggal">
 
-            <x-button type="submit" variant="secondary" size="md" icon="filter">Filter</x-button>
+            <x-button type="submit" variant="secondary" size="md" icon="filter" class="w-full sm:w-auto">Filter</x-button>
             @if (request()->hasAny(['rt_id', 'kategori_id', 'tanggal_dari', 'tanggal_sampai', 'status']))
-                <x-button :href="route('kades.laporan.index', ['view' => $viewMode === 'map' ? 'map' : null])" :navigate="true" variant="ghost" size="md">Reset</x-button>
+                <x-button :href="route('kades.laporan.index', ['view' => $viewMode === 'map' ? 'map' : null])" :navigate="true" variant="ghost" size="md" class="w-full sm:w-auto">Reset</x-button>
             @endif
         </form>
 
@@ -103,7 +103,7 @@
                         description="Ubah tab atau filter wilayah/kategori untuk melihat data laporan lain."
                     />
                 @else
-                    <div class="overflow-x-auto">
+                    <div class="table-scroll hidden xl:block overflow-x-auto" tabindex="0" role="region" aria-label="Tabel laporan, geser horizontal untuk melihat kolom lainnya">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -151,6 +151,42 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="xl:hidden divide-y divide-primary/[0.06]">
+                        @foreach ($laporan as $item)
+                            <div class="p-4 space-y-2.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="font-mono text-[11px] font-bold text-primary">{{ $item->nomor_laporan }}</p>
+                                        <a href="{{ route('kades.laporan.show', $item) }}" wire:navigate class="mt-0.5 block font-semibold text-sm text-ink hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
+                                            {{ $item->judul }}
+                                        </a>
+                                    </div>
+                                    <x-badge :status="$item->status" />
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                                    <span class="font-medium text-ink">{{ $item->kategori?->nama ?? '-' }}</span>
+                                    <span aria-hidden="true">&middot;</span>
+                                    <span>{{ $item->rt?->nama ?? '-' }}</span>
+                                    <span aria-hidden="true">&middot;</span>
+                                    <span class="tabular-nums">{{ $item->created_at?->format('d M Y') }}</span>
+                                </div>
+
+                                @if ($activeTab === 'proses')
+                                    <div class="rounded-xl bg-primary-softer/70 px-3 py-2 text-xs">
+                                        <p class="font-semibold text-ink">{{ $item->instruksi_penanggung_jawab ?? 'Tim Desa' }}</p>
+                                        <p class="text-ink-soft mt-0.5">{{ $item->catatan_rt ?? $item->catatan_kades ?? '-' }}</p>
+                                        <p class="text-ink-soft mt-1 tabular-nums">Target: {{ $item->instruksi_target_selesai?->format('d M Y') ?? '-' }}</p>
+                                    </div>
+                                @endif
+
+                                <x-button :href="route('kades.laporan.show', $item)" :navigate="true" variant="outline" size="sm" icon="eye" class="w-full">
+                                    Lihat Detail
+                                </x-button>
+                            </div>
+                        @endforeach
                     </div>
 
                     @if ($laporan->hasPages())

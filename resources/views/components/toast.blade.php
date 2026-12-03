@@ -37,7 +37,7 @@
             <button
                 type="button"
                 onclick="this.closest('[role=alert]').remove()"
-                class="shrink-0 opacity-70 hover:opacity-100 rounded-full p-0.5 cursor-pointer"
+                class="shrink-0 opacity-70 hover:opacity-100 rounded-full p-0.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                 aria-label="Tutup pemberitahuan"
             >
                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -61,6 +61,8 @@
         }"
         x-on:sigap-toast.window="add($event.detail.type || 'info', $event.detail.message || '')"
         class="space-y-3"
+        aria-live="polite"
+        aria-atomic="false"
     >
         <template x-for="alert in alerts" :key="alert.id">
             <div
@@ -80,7 +82,7 @@
                     <template x-if="alert.type === 'info'"><i data-lucide="info" class="w-5 h-5"></i></template>
                 </span>
                 <div class="flex-1 font-medium" x-text="alert.message"></div>
-                <button type="button" @click="dismiss(alert.id)" class="shrink-0 opacity-70 hover:opacity-100 rounded-full p-0.5" aria-label="Tutup pemberitahuan">
+                <button type="button" @click="dismiss(alert.id)" class="shrink-0 opacity-70 hover:opacity-100 rounded-full p-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="Tutup pemberitahuan">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>

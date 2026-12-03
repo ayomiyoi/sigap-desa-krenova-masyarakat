@@ -10,11 +10,11 @@
 
 @php
     $variants = [
-        'primary' => 'bg-gradient-to-r from-primary to-primary-mid text-white hover:from-primary-mid hover:to-primary-dark shadow-button focus:ring-primary/30',
-        'secondary' => 'bg-primary-light/80 text-primary hover:bg-primary-light ring-1 ring-primary/15 focus:ring-primary/20',
-        'outline' => 'bg-white/80 text-ink hover:bg-white ring-1 ring-primary/15 shadow-soft focus:ring-primary/20',
-        'ghost' => 'bg-transparent text-ink-soft hover:text-primary hover:bg-primary-light/60 focus:ring-primary/20',
-        'danger' => 'bg-danger text-white hover:bg-red-700 shadow-soft focus:ring-danger/30',
+        'primary' => 'bg-gradient-to-r from-primary to-primary-mid text-white hover:from-primary-mid hover:to-primary-dark shadow-button focus-visible:ring-primary/30',
+        'secondary' => 'bg-primary-light/80 text-primary hover:bg-primary-light ring-1 ring-primary/15 focus-visible:ring-primary/20',
+        'outline' => 'bg-white/80 text-ink hover:bg-white ring-1 ring-primary/15 shadow-soft focus-visible:ring-primary/20',
+        'ghost' => 'bg-transparent text-ink-soft hover:text-primary hover:bg-primary-light/60 focus-visible:ring-primary/20',
+        'danger' => 'bg-danger text-white hover:bg-red-700 shadow-soft focus-visible:ring-danger/30',
     ];
 
     $sizes = [
@@ -31,7 +31,7 @@
         };
     };
 
-    $baseClass = 'group inline-flex items-center justify-center font-medium rounded-full transition-all duration-200 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
+    $baseClass = 'group inline-flex items-center justify-center font-medium rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none cursor-pointer active:scale-[0.98]';
     $classes = $baseClass.' '.($variants[$variant] ?? $variants['primary']).' '.($sizes[$size] ?? $sizes['md']);
 @endphp
 

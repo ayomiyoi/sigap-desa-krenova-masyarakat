@@ -185,7 +185,7 @@
             {{-- Kolom Kanan: Peta Mini Lokasi & Ajukan Peninjauan Ulang (FR-SAYA-05) --}}
             <div class="lg:col-span-5 space-y-5">
                 <x-card title="Lokasi pada Peta" subtitle="Koordinat {{ $laporan->latitude }}, {{ $laporan->longitude }}">
-                    <div id="masyarakat-laporan-map" class="w-full h-56 rounded-2xl overflow-hidden ring-1 ring-primary/[0.1] bg-primary-softer"></div>
+                    <div id="masyarakat-laporan-map" class="isolate w-full h-48 rounded-2xl overflow-hidden ring-1 ring-primary/[0.1] bg-primary-softer"></div>
                 </x-card>
 
                 {{-- FR-SAYA-05: Peninjauan Ulang --}}
@@ -199,7 +199,14 @@
                             </p>
                         </div>
 
-                        <form method="POST" action="{{ route('masyarakat.laporan-saya.peninjauan', $laporan) }}" enctype="multipart/form-data" class="space-y-4">
+                        <form
+                            method="POST"
+                            action="{{ route('masyarakat.laporan-saya.peninjauan', $laporan) }}"
+                            enctype="multipart/form-data"
+                            class="space-y-4"
+                            x-data="{ submitting: false }"
+                            @submit="submitting = true"
+                        >
                             @csrf
 
                             <x-textarea
@@ -226,8 +233,9 @@
                                 @enderror
                             </div>
 
-                            <x-button type="submit" variant="primary" size="md" icon="rotate-ccw" class="w-full">
-                                Ajukan Peninjauan Ulang
+                            <x-button type="submit" variant="primary" size="md" icon="rotate-ccw" class="w-full" x-bind:disabled="submitting">
+                                <span x-show="!submitting">Ajukan Peninjauan Ulang</span>
+                                <span x-show="submitting" x-cloak>Mengirim Peninjauan...</span>
                             </x-button>
                         </form>
                     @else

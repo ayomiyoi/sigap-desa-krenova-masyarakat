@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
 class PengajuanSuratMasyarakatService
@@ -140,6 +141,24 @@ class PengajuanSuratMasyarakatService
             $messages["isian.{$key}.required"] = "Kolom {$field['label']} wajib diisi.";
         }
 
+        // FR-14 — tanda tangan pemohon wajib bila template surat memerlukannya.
+        if (($jenis->effectiveTemplateSettings()['use_ttd_pemohon'] ?? false) === true) {
+            $hasExistingTtd = filled($existingSurat?->data_isian['_ttd_pemohon']['path'] ?? null);
+
+            $rules['ttd_pemohon'] = [
+                $hasExistingTtd ? 'nullable' : 'required',
+                'string',
+                'max:3000000',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_string($value) || ! preg_match('#^data:image/(png|jpeg);base64,#', $value)) {
+                        $fail('Tanda tangan pemohon tidak valid. Buat ulang tanda tangan pada area yang tersedia.');
+                    }
+                },
+            ];
+            $messages['ttd_pemohon.required'] = 'Tanda tangan pemohon wajib dibuat sebelum mengirim pengajuan.';
+            $messages['ttd_pemohon.max'] = 'Ukuran tanda tangan terlalu besar. Hapus lalu buat ulang tanda tangan.';
+        }
+
         $persyaratanList = $this->normalizePersyaratan($jenis);
         $existingBerkas = is_array($existingSurat?->data_isian['_berkas'] ?? null)
             ? $existingSurat->data_isian['_berkas']
@@ -248,7 +267,51 @@ class PengajuanSuratMasyarakatService
         $cleanIsian['_nomor_pengajuan'] = $nomorPengajuan;
         $cleanIsian['_berkas'] = $berkasSaved;
 
+        $ttdPemohon = $this->storeTtdPemohon($request->input('ttd_pemohon'), $jenis, $user, $existingSurat);
+        if ($ttdPemohon !== null) {
+            $cleanIsian['_ttd_pemohon'] = $ttdPemohon;
+        }
+
         return $cleanIsian;
+    }
+
+    /**
+     * Simpan tanda tangan pemohon dari data URL canvas ke disk privat.
+     *
+     * @return array{path: string, updated_at: string}|null
+     */
+    private function storeTtdPemohon(mixed $payload, JenisSurat $jenis, User $user, ?Surat $existingSurat): ?array
+    {
+        $existing = $existingSurat?->data_isian['_ttd_pemohon'] ?? null;
+        $existing = is_array($existing) && filled($existing['path'] ?? null) ? $existing : null;
+
+        if (($jenis->effectiveTemplateSettings()['use_ttd_pemohon'] ?? false) !== true) {
+            return $existing;
+        }
+
+        if (! is_string($payload) || ! preg_match('#^data:image/(png|jpeg);base64,#', $payload)) {
+            return $existing;
+        }
+
+        $encoded = substr($payload, (int) strpos($payload, ',') + 1);
+        $binary = base64_decode($encoded, true);
+
+        if ($binary === false || $binary === '' || strlen($binary) > 2 * 1024 * 1024) {
+            return $existing;
+        }
+
+        $extension = str_contains($payload, 'image/jpeg') ? 'jpg' : 'png';
+        $path = 'surat-ttd/'.$user->id.'/'.Str::uuid().'.'.$extension;
+        Storage::disk('local')->put($path, $binary);
+
+        if ($existing && filled($existing['path'] ?? null) && Storage::disk('local')->exists((string) $existing['path'])) {
+            Storage::disk('local')->delete((string) $existing['path']);
+        }
+
+        return [
+            'path' => $path,
+            'updated_at' => now()->toIso8601String(),
+        ];
     }
 
     /**

@@ -14,7 +14,7 @@
 
             <select
                 wire:model.live="roleFilter"
-                class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
                 <option value="">Semua Role</option>
                 @foreach ($roles as $r)
@@ -42,7 +42,7 @@
             />
         @else
             {{-- Tabel Desktop --}}
-            <div class="hidden md:block overflow-x-auto">
+            <div class="table-scroll hidden xl:block overflow-x-auto" tabindex="0" role="region" aria-label="Tabel pengguna, geser horizontal untuk melihat kolom lainnya">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -101,7 +101,7 @@
             </div>
 
             {{-- Daftar Card Mobile --}}
-            <div class="md:hidden divide-y divide-primary/[0.06]">
+            <div class="xl:hidden divide-y divide-primary/[0.06]">
                 @foreach ($users as $user)
                     <div wire:key="user-card-{{ $user->id }}" class="p-4 space-y-3">
                         <div class="flex items-start justify-between gap-3">

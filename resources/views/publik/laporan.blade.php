@@ -45,12 +45,12 @@
                             </p>
                         </div>
 
-                        <div class="mt-4 pt-3 border-t border-primary/[0.06] flex items-center justify-between text-xs text-ink-soft">
-                            <span class="inline-flex items-center gap-1.5">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary"></i>
+                        <div class="mt-4 pt-3 border-t border-primary/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
+                            <span class="inline-flex items-center gap-1.5 min-w-0">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary shrink-0"></i>
                                 {{ $item->rt?->nama ?? '-' }} · {{ $item->kategori?->nama ?? '-' }}
                             </span>
-                            <a href="{{ route('publik.laporan.detail', $item) }}" class="group font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1">
+                            <a href="{{ route('publik.laporan.detail', $item) }}" class="group shrink-0 font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                 <span>Detail</span>
                                 <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"></i>
                             </a>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\RoleName;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,10 +21,16 @@ class RegisterController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('no_hp')) {
+            $raw = (string) $request->input('no_hp');
+            $normalized = PhoneNumber::normalize($raw);
+            $request->merge(['no_hp' => $normalized !== '' ? $normalized : $raw]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'unique:users,email'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+            'no_hp' => ['nullable', 'string', 'max:16', 'regex:/^\+[1-9][0-9]{6,14}$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 

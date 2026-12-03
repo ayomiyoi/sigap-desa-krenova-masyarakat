@@ -7,11 +7,11 @@
 @section('content')
     <div class="space-y-5" data-gsap="fade-up">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex p-1 rounded-full bg-white/75 backdrop-blur-xl ring-1 ring-primary/[0.08] shadow-soft gap-1">
+            <div class="inline-flex flex-wrap max-w-full p-1 rounded-full bg-white/75 backdrop-blur-xl ring-1 ring-primary/[0.08] shadow-soft gap-1">
                 <a href="{{ route('admin.log.index') }}" wire:navigate class="px-4 py-2 rounded-full text-xs font-semibold text-ink-soft hover:text-primary">
                     Semua Aktivitas
                 </a>
-                <a href="{{ route('admin.log.akses-pribadi') }}" wire:navigate class="px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-primary to-primary-mid text-white shadow-green">
+                <a href="{{ route('admin.log.akses-pribadi') }}" wire:navigate aria-current="page" class="px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-primary to-primary-mid text-white shadow-green">
                     Akses Data Pribadi (NIK/KK)
                 </a>
             </div>
@@ -21,7 +21,7 @@
             @if ($logs->isEmpty())
                 <x-empty-state icon="shield" title="Belum ada log akses data pribadi" description="Akses melihat detail NIK lengkap atau ekspor data sensitif akan muncul di sini." />
             @else
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -44,6 +44,23 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <div class="md:hidden divide-y divide-primary/[0.06]">
+                    @foreach ($logs as $log)
+                        <div class="p-4 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <x-badge tone="warning">{{ strtoupper((string) $log->log_name) }}</x-badge>
+                                <span class="font-mono text-[11px] text-ink-soft tabular-nums">{{ $log->created_at?->format('d M Y H:i:s') }}</span>
+                            </div>
+                            <p class="text-sm text-ink">{{ $log->description }}</p>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                                <span class="font-semibold text-ink">{{ $log->causer?->name ?? 'Sistem' }}</span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span class="font-mono">{{ $log->properties['ip_address'] ?? '-' }}</span>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 @if ($logs->hasPages())

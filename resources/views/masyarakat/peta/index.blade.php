@@ -12,9 +12,22 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+    <style>
+        #masyarakat-peta-laporan:fullscreen {
+            width: 100vw;
+            height: 100dvh;
+            border-radius: 0;
+        }
+    </style>
 @endpush
 
 @section('content')
+    @php
+        $activeFilterCount = collect(['kategori_id', 'status', 'rt_id', 'tanggal_dari', 'tanggal_sampai'])
+            ->filter(fn ($key) => filled(request($key)))
+            ->count();
+    @endphp
+
     <div class="space-y-5" data-gsap="fade-up">
         {{-- FR-PETA-05: Pilihan Tampilan Semua Laporan Publik vs Laporan Saya --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -23,7 +36,7 @@
                     href="{{ route('masyarakat.peta.index', array_merge(request()->except(['scope', 'page']), ['scope' => 'publik'])) }}"
                     wire:navigate
                     @class([
-                        'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all',
+                        'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                         'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' => $scope === 'publik',
                         'text-ink-soft hover:text-primary hover:bg-primary-light/60' => $scope !== 'publik',
                     ])
@@ -35,7 +48,7 @@
                     href="{{ route('masyarakat.peta.index', array_merge(request()->except(['scope', 'page']), ['scope' => 'saya'])) }}"
                     wire:navigate
                     @class([
-                        'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all',
+                        'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                         'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' => $scope === 'saya',
                         'text-ink-soft hover:text-primary hover:bg-primary-light/60' => $scope !== 'saya',
                     ])
@@ -51,46 +64,89 @@
         </div>
 
         {{-- FR-PETA-03: Filter Kategori, Status, RT, dan Rentang Waktu --}}
-        <x-card title="Filter Peta Laporan" subtitle="Saring sebaran laporan berdasarkan kategori, status, RT, atau rentang tanggal">
-            <form id="peta-filter-form" method="GET" action="{{ route('masyarakat.peta.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-                <input type="hidden" name="scope" value="{{ $scope }}">
+        <div x-data="{ filtersOpen: {{ $activeFilterCount > 0 ? 'true' : 'false' }} }">
+            <x-card title="Filter Peta Laporan" subtitle="Saring sebaran laporan berdasarkan kategori, status, RT, atau rentang tanggal">
+                <x-slot:actions>
+                    <button
+                        type="button"
+                        @click="filtersOpen = !filtersOpen"
+                        class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-light/70 text-[11px] font-semibold text-primary ring-1 ring-primary/15 cursor-pointer"
+                        :aria-expanded="filtersOpen.toString()"
+                    >
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                        <span x-text="filtersOpen ? 'Tutup Filter' : 'Buka Filter'">Buka Filter</span>
+                        @if ($activeFilterCount > 0)
+                            <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold tabular-nums">{{ $activeFilterCount }}</span>
+                        @endif
+                    </button>
+                </x-slot:actions>
 
-                <x-select label="Kategori" name="kategori_id">
-                    <option value="">Semua Kategori</option>
-                    @foreach ($kategoriList as $kat)
-                        <option value="{{ $kat->id }}" @selected((string) request('kategori_id') === (string) $kat->id)>{{ $kat->nama }}</option>
-                    @endforeach
-                </x-select>
+                <form
+                    id="peta-filter-form"
+                    method="GET"
+                    action="{{ route('masyarakat.peta.index') }}"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
+                    :class="filtersOpen ? '' : 'hidden lg:grid'"
+                >
+                    <input type="hidden" name="scope" value="{{ $scope }}">
 
-                <x-select label="Status" name="status">
-                    <option value="">Semua Status</option>
-                    @foreach ($statuses as $st)
-                        <option value="{{ $st->value }}" @selected(request('status') === $st->value)>{{ $st->label() }}</option>
-                    @endforeach
-                </x-select>
+                    <x-select label="Kategori" name="kategori_id">
+                        <option value="">Semua Kategori</option>
+                        @foreach ($kategoriList as $kat)
+                            <option value="{{ $kat->id }}" @selected((string) request('kategori_id') === (string) $kat->id)>{{ $kat->nama }}</option>
+                        @endforeach
+                    </x-select>
 
-                <x-select label="Wilayah RT" name="rt_id">
-                    <option value="">Semua RT</option>
-                    @foreach ($rtList as $rt)
-                        <option value="{{ $rt->id }}" @selected((string) request('rt_id') === (string) $rt->id)>{{ $rt->nama }}</option>
-                    @endforeach
-                </x-select>
+                    <x-select label="Status" name="status">
+                        <option value="">Semua Status</option>
+                        @foreach ($statuses as $st)
+                            <option value="{{ $st->value }}" @selected(request('status') === $st->value)>{{ $st->label() }}</option>
+                        @endforeach
+                    </x-select>
 
-                <x-input label="Dari Tanggal" name="tanggal_dari" type="date" :value="request('tanggal_dari')" />
-                <x-input label="Sampai Tanggal" name="tanggal_sampai" type="date" :value="request('tanggal_sampai')" />
+                    <x-select label="Wilayah RT" name="rt_id">
+                        <option value="">Semua RT</option>
+                        @foreach ($rtList as $rt)
+                            <option value="{{ $rt->id }}" @selected((string) request('rt_id') === (string) $rt->id)>{{ $rt->nama }}</option>
+                        @endforeach
+                    </x-select>
 
-                <div class="flex items-center gap-2">
-                    <x-button type="submit" variant="primary" size="md" icon="filter" class="flex-1">Terapkan</x-button>
-                    @if (request()->hasAny(['kategori_id', 'status', 'rt_id', 'tanggal_dari', 'tanggal_sampai']))
-                        <x-button :href="route('masyarakat.peta.index', ['scope' => $scope])" :navigate="true" variant="ghost" size="md" icon="rotate-ccw">Reset</x-button>
-                    @endif
-                </div>
-            </form>
-        </x-card>
+                    <x-input label="Dari Tanggal" name="tanggal_dari" type="date" :value="request('tanggal_dari')" />
+                    <x-input label="Sampai Tanggal" name="tanggal_sampai" type="date" :value="request('tanggal_sampai')" />
+
+                    <div class="flex items-center gap-2">
+                        <x-button type="submit" variant="primary" size="md" icon="filter" class="flex-1">Terapkan</x-button>
+                        @if (request()->hasAny(['kategori_id', 'status', 'rt_id', 'tanggal_dari', 'tanggal_sampai']))
+                            <x-button :href="route('masyarakat.peta.index', ['scope' => $scope])" :navigate="true" variant="ghost" size="md" icon="rotate-ccw">Reset</x-button>
+                        @endif
+                    </div>
+                </form>
+            </x-card>
+        </div>
 
         {{-- Peta Interaktif + Legenda Warna Status --}}
         <x-card title="Sebaran Titik Laporan" subtitle="Klik penanda pada peta untuk melihat ringkasan dan membuka halaman detail (identitas pelapor lain dirahasiakan)">
-            <div id="masyarakat-peta-laporan" class="w-full h-[500px] rounded-2xl overflow-hidden ring-1 ring-primary/[0.1] bg-primary-softer"></div>
+            <x-slot:actions>
+                <button
+                    type="button"
+                    id="sigap-peta-locate"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-light/70 text-[11px] font-semibold text-primary ring-1 ring-primary/15 hover:bg-primary-light cursor-pointer transition-colors"
+                >
+                    <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                    <span>Lokasi Saya</span>
+                </button>
+                <button
+                    type="button"
+                    id="sigap-peta-fullscreen"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[11px] font-semibold text-ink-soft ring-1 ring-primary/15 hover:text-primary hover:bg-primary-light/60 cursor-pointer transition-colors"
+                >
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Layar Penuh</span>
+                </button>
+            </x-slot:actions>
+
+            <div id="masyarakat-peta-laporan" class="isolate w-full h-[52dvh] min-h-[300px] lg:h-[420px] rounded-2xl overflow-hidden ring-1 ring-primary/[0.1] bg-primary-softer"></div>
+            <p id="sigap-peta-status" class="hidden mt-3 rounded-xl bg-warning/10 ring-1 ring-warning/25 px-3 py-2 text-[11px] font-medium text-ink"></p>
 
             <div class="mt-4 pt-4 border-t border-primary/[0.06] flex flex-wrap items-center gap-4 text-xs">
                 <span class="font-bold uppercase tracking-[0.06em] text-primary/60 text-[10.5px]">Legenda Status:</span>
@@ -182,6 +238,122 @@
             if (bounds.length > 0) {
                 map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
             }
+
+            const locateBtn = document.getElementById('sigap-peta-locate');
+            const fullscreenBtn = document.getElementById('sigap-peta-fullscreen');
+            const statusEl = document.getElementById('sigap-peta-status');
+            let userMarker = null;
+            let userAccuracy = null;
+
+            const showMapStatus = (message, tone = 'warning') => {
+                if (!statusEl) return;
+                statusEl.textContent = message;
+                statusEl.classList.remove('hidden', 'bg-warning/10', 'ring-warning/25', 'bg-success/10', 'ring-success/25', 'text-success');
+                statusEl.classList.add(
+                    ...(tone === 'success'
+                        ? ['bg-success/10', 'ring-success/25', 'text-success']
+                        : ['bg-warning/10', 'ring-warning/25'])
+                );
+            };
+
+            if (locateBtn && !locateBtn.dataset.bound) {
+                locateBtn.dataset.bound = '1';
+                const label = locateBtn.querySelector('span');
+                const originalLabel = label ? label.textContent : '';
+
+                const resetButton = () => {
+                    locateBtn.disabled = false;
+                    locateBtn.classList.remove('opacity-60', 'cursor-wait');
+                    if (label) label.textContent = originalLabel;
+                };
+
+                locateBtn.addEventListener('click', () => {
+                    if (!navigator.geolocation) {
+                        showMapStatus('Peramban ini tidak mendukung GPS. Gunakan peta secara manual.');
+                        return;
+                    }
+
+                    locateBtn.disabled = true;
+                    locateBtn.classList.add('opacity-60', 'cursor-wait');
+                    if (label) label.textContent = 'Mencari...';
+                    showMapStatus('Mengambil lokasi GPS Anda...');
+
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const { latitude, longitude, accuracy } = position.coords;
+
+                            if (userMarker) map.removeLayer(userMarker);
+                            if (userAccuracy) map.removeLayer(userAccuracy);
+
+                            userAccuracy = L.circle([latitude, longitude], {
+                                radius: Number.isFinite(accuracy) ? accuracy : 30,
+                                color: '#2563EB',
+                                weight: 1.5,
+                                fillColor: '#2563EB',
+                                fillOpacity: 0.08,
+                                interactive: false,
+                            }).addTo(map);
+
+                            userMarker = L.circleMarker([latitude, longitude], {
+                                radius: 8,
+                                color: '#ffffff',
+                                weight: 3,
+                                fillColor: '#2563EB',
+                                fillOpacity: 1,
+                            }).addTo(map).bindPopup(
+                                `<div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.5;">
+                                    <strong style="color:#0F1A14;">Lokasi Anda saat ini</strong><br>
+                                    <span style="color:#5B6670;">${latitude.toFixed(6)}, ${longitude.toFixed(6)}</span>
+                                </div>`
+                            ).openPopup();
+
+                            map.flyTo([latitude, longitude], Math.max(map.getZoom(), 17), { duration: 0.8 });
+                            showMapStatus(
+                                `Lokasi ditemukan${Number.isFinite(accuracy) ? ` · akurasi ±${Math.round(accuracy)} m` : ''}.`,
+                                'success'
+                            );
+                            window.setTimeout(() => statusEl && statusEl.classList.add('hidden'), 6000);
+                            resetButton();
+                        },
+                        (error) => {
+                            showMapStatus(
+                                error && error.code === 1
+                                    ? 'Izin lokasi ditolak. Aktifkan izin lokasi pada peramban untuk melihat posisi Anda.'
+                                    : 'Lokasi GPS gagal diambil. Coba lagi atau geser peta secara manual.'
+                            );
+                            resetButton();
+                        },
+                        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+                    );
+                });
+            }
+
+            if (fullscreenBtn && !fullscreenBtn.dataset.bound) {
+                fullscreenBtn.dataset.bound = '1';
+                fullscreenBtn.addEventListener('click', async () => {
+                    try {
+                        if (document.fullscreenElement) {
+                            await document.exitFullscreen();
+                        } else {
+                            await container.requestFullscreen();
+                        }
+                    } catch (_) {
+                        showMapStatus('Mode layar penuh tidak didukung peramban ini.');
+                    }
+                });
+            }
+
+            if (!window.__sigapPetaFullscreenBound) {
+                window.__sigapPetaFullscreenBound = true;
+                document.addEventListener('fullscreenchange', () => {
+                    const activeMapContainer = document.getElementById('masyarakat-peta-laporan');
+                    if (activeMapContainer && activeMapContainer._leafletMap) {
+                        window.setTimeout(() => activeMapContainer._leafletMap.invalidateSize(), 250);
+                    }
+                });
+            }
+
+            window.setTimeout(() => map.invalidateSize(), 250);
         }
     </script>
 @endpush

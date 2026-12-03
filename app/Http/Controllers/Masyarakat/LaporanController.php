@@ -38,6 +38,14 @@ class LaporanController extends Controller
                 ->get(),
             'rtList' => $rtList,
             'defaultRtId' => $defaultRtId,
+            'rtGeoJson' => $rtList
+                ->map(fn (Wilayah $rt): array => [
+                    'id' => $rt->id,
+                    'nama' => $rt->nama,
+                    'geojson' => $rt->geojson,
+                ])
+                ->filter(fn (array $rt): bool => ! empty($rt['geojson']))
+                ->values(),
         ]);
     }
 

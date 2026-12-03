@@ -12,14 +12,14 @@
                 >
             </div>
 
-            <select wire:model.live="rtFilter" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <select wire:model.live="rtFilter" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua RT</option>
                 @foreach ($rtList as $rt)
                     <option value="{{ $rt->id }}">{{ $rt->nama }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="statusFilter" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <select wire:model.live="statusFilter" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua Status</option>
                 <option value="aktif">Aktif</option>
                 <option value="wafat">Wafat</option>
@@ -51,7 +51,7 @@
         @if ($warga->isEmpty())
             <x-empty-state icon="users" title="Data warga belum tersedia" description="Tambahkan data penduduk atau impor secara massal melalui file Excel." />
         @else
-            <div class="hidden md:block overflow-x-auto">
+            <div class="table-scroll hidden xl:block overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data warga, geser horizontal untuk melihat kolom lainnya">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -97,7 +97,7 @@
                 </table>
             </div>
 
-            <div class="md:hidden divide-y divide-primary/[0.06]">
+            <div class="xl:hidden divide-y divide-primary/[0.06]">
                 @foreach ($warga as $item)
                     <div wire:key="warga-card-{{ $item->id }}" class="p-4 space-y-2">
                         <div class="flex items-start justify-between gap-2">

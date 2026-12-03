@@ -10,7 +10,7 @@
 
 @section('content')
     <div class="max-w-3xl space-y-5" data-gsap="fade-up">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <x-button :href="route('masyarakat.pengajuan.show', $surat)" :navigate="true" variant="outline" size="sm" icon="arrow-left">
                 Kembali ke Detail Pengajuan
             </x-button>
@@ -24,7 +24,14 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('masyarakat.pengajuan.update', $surat) }}" enctype="multipart/form-data" class="space-y-5">
+        <form
+            method="POST"
+            action="{{ route('masyarakat.pengajuan.update', $surat) }}"
+            enctype="multipart/form-data"
+            class="space-y-5"
+            x-data="{ submitting: false }"
+            @submit="submitting = true"
+        >
             @csrf
             @method('PUT')
 
@@ -43,8 +50,9 @@
                 <x-button :href="route('masyarakat.pengajuan.show', $surat)" :navigate="true" variant="outline" size="md">
                     Batal
                 </x-button>
-                <x-button type="submit" variant="primary" size="md" icon="send">
-                    Perbaiki &amp; Kirim Ulang
+                <x-button type="submit" variant="primary" size="md" icon="send" x-bind:disabled="submitting">
+                    <span x-show="!submitting">Perbaiki &amp; Kirim Ulang</span>
+                    <span x-show="submitting" x-cloak>Mengirim Pengajuan...</span>
                 </x-button>
             </div>
         </form>

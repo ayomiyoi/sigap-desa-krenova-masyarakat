@@ -63,10 +63,11 @@
 
         {{-- Navigasi Tab --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex p-1 rounded-full bg-white/75 backdrop-blur-xl ring-1 ring-primary/[0.08] shadow-soft gap-1">
+            <div class="inline-flex flex-wrap max-w-full p-1 rounded-full bg-white/75 backdrop-blur-xl ring-1 ring-primary/[0.08] shadow-soft gap-1">
                 <a
                     href="{{ route('admin.masyarakat.index', ['tab' => 'warga']) }}"
                     wire:navigate
+                    @if ($activeTab === 'warga') aria-current="page" @endif
                     class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $activeTab === 'warga' ? 'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' : 'text-ink-soft hover:text-primary' }}"
                 >
                     Data Warga
@@ -74,6 +75,7 @@
                 <a
                     href="{{ route('admin.masyarakat.index', ['tab' => 'keluarga']) }}"
                     wire:navigate
+                    @if ($activeTab === 'keluarga') aria-current="page" @endif
                     class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $activeTab === 'keluarga' ? 'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' : 'text-ink-soft hover:text-primary' }}"
                 >
                     Kartu Keluarga
@@ -81,6 +83,7 @@
                 <a
                     href="{{ route('admin.masyarakat.index', ['tab' => 'statistik']) }}"
                     wire:navigate
+                    @if ($activeTab === 'statistik') aria-current="page" @endif
                     class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $activeTab === 'statistik' ? 'bg-gradient-to-r from-primary to-primary-mid text-white shadow-green' : 'text-ink-soft hover:text-primary' }}"
                 >
                     Statistik Kependudukan

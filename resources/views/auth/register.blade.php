@@ -44,7 +44,7 @@
 
         <x-input label="Nama Lengkap" name="name" placeholder="Contoh: Budi Santoso" required autocomplete="name" />
         <x-input label="Alamat Email" name="email" type="email" placeholder="nama@email.com" required autocomplete="email" />
-        <x-input label="Nomor HP / WhatsApp" name="no_hp" placeholder="08xxxxxxxxxx" helper="Opsional, untuk pemberitahuan tindak lanjut." />
+        <x-phone-input label="Nomor HP / WhatsApp" name="no_hp" helper="Opsional, untuk pemberitahuan tindak lanjut." />
         <x-input label="Kata Sandi" name="password" type="password" placeholder="Minimal 8 karakter" required autocomplete="new-password" />
         <x-input label="Konfirmasi Kata Sandi" name="password_confirmation" type="password" placeholder="Ulangi kata sandi" required autocomplete="new-password" />
 

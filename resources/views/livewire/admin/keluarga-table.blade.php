@@ -11,7 +11,7 @@
                 >
             </div>
 
-            <select wire:model.live="rtFilter" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <select wire:model.live="rtFilter" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua RT</option>
                 @foreach ($rtList as $rt)
                     <option value="{{ $rt->id }}">{{ $rt->nama }}</option>
@@ -19,7 +19,7 @@
             </select>
         </div>
 
-        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus">
+        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus" class="w-full sm:w-auto">
             Tambah Kartu Keluarga
         </x-button>
     </div>
@@ -63,6 +63,33 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            <div class="md:hidden divide-y divide-primary/[0.06]">
+                @foreach ($keluarga as $item)
+                    @php
+                        $kepala = $item->anggota->firstWhere('status_keluarga', 'kepala_keluarga');
+                    @endphp
+                    <div wire:key="kk-card-{{ $item->id }}" class="p-4 space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-sm text-ink">{{ $kepala?->nama_lengkap ?? 'Belum ditetapkan' }}</p>
+                                <p class="font-mono text-xs text-ink-soft mt-0.5">{{ $item->masked_no_kk }}</p>
+                            </div>
+                            <x-badge tone="primary">{{ $item->anggota_count }} orang</x-badge>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+                            <span>{{ $item->rt?->nama ?? 'RT belum diisi' }}</span>
+                            <span aria-hidden="true">&middot;</span>
+                            <span class="min-w-0">{{ $item->alamat ?? '-' }}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <x-button type="button" wire:click="openDetailModal({{ $item->id }})" variant="ghost" size="sm" icon="eye">Detail</x-button>
+                            <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil" class="flex-1">Edit</x-button>
+                            <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10">Hapus</x-button>
+                        </div>
+                    </div>
+                @endforeach
             </div>
 
             @if ($keluarga->hasPages())

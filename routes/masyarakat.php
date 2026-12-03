@@ -6,6 +6,7 @@ use App\Http\Controllers\Masyarakat\DashboardController;
 use App\Http\Controllers\Masyarakat\KeluargaController;
 use App\Http\Controllers\Masyarakat\LaporanController;
 use App\Http\Controllers\Masyarakat\LaporanSayaController;
+use App\Http\Controllers\Masyarakat\NikLookupController;
 use App\Http\Controllers\Masyarakat\NotifikasiController;
 use App\Http\Controllers\Masyarakat\PasswordController;
 use App\Http\Controllers\Masyarakat\PengajuanSuratController;
@@ -54,6 +55,11 @@ Route::prefix('masyarakat')
         // Peta Laporan (FR-PETA-01 s.d. FR-PETA-05)
         Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');
         Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
+
+        // FR-10 — Pencarian NIK terbatas untuk autofill data diri (anti-enumerasi).
+        Route::post('/nik/lookup', NikLookupController::class)
+            ->middleware('throttle:10,1')
+            ->name('nik.lookup');
 
         // Layanan Surat (FR-SRT-01 s.d. FR-SRT-07)
         Route::get('/surat', [SuratController::class, 'index'])->name('surat.index');

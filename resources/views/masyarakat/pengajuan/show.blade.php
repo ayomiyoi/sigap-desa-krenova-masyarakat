@@ -51,23 +51,23 @@
             <div class="lg:col-span-7 space-y-5">
                 <x-card title="Ringkasan Pengajuan" subtitle="Informasi status dan nomor pengajuan surat">
                     <dl class="space-y-2.5 text-sm">
-                        <div class="flex items-center justify-between py-2 border-b border-primary/[0.06]">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 border-b border-primary/[0.06]">
                             <dt class="text-ink-soft">Status Saat Ini</dt>
                             <dd><x-badge :status="$surat->status" /></dd>
                         </div>
-                        <div class="flex items-center justify-between py-2 border-b border-primary/[0.06]">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 border-b border-primary/[0.06]">
                             <dt class="text-ink-soft">Nomor Pengajuan</dt>
                             <dd class="font-mono font-semibold text-ink">{{ $nomorPengajuan }}</dd>
                         </div>
-                        <div class="flex items-center justify-between py-2 border-b border-primary/[0.06]">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 border-b border-primary/[0.06]">
                             <dt class="text-ink-soft">Nomor Surat Resmi</dt>
-                            <dd class="font-mono font-semibold text-ink">{{ $surat->nomor_surat ?? 'Diterbitkan setelah disetujui' }}</dd>
+                            <dd class="font-mono font-semibold text-ink text-right break-words">{{ $surat->nomor_surat ?? 'Diterbitkan setelah disetujui' }}</dd>
                         </div>
-                        <div class="flex items-center justify-between py-2 border-b border-primary/[0.06]">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 border-b border-primary/[0.06]">
                             <dt class="text-ink-soft">Tanggal Pengajuan</dt>
                             <dd class="text-ink tabular-nums">{{ ($surat->tanggal_pengajuan ?? $surat->created_at)?->format('d M Y H:i') }}</dd>
                         </div>
-                        <div class="flex items-center justify-between py-2">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                             <dt class="text-ink-soft">Wilayah RT</dt>
                             <dd class="font-medium text-ink">{{ $surat->rt?->nama ?? '-' }}</dd>
                         </div>

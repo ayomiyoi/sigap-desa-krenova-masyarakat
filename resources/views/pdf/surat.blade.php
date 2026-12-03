@@ -159,6 +159,7 @@
         $useHeaderJudul = $templateSettings['use_header_judul'] ?? true;
         $useBiodataTable = $templateSettings['use_biodata_table'] ?? true;
         $useTtdKades = $templateSettings['use_ttd_kades'] ?? true;
+        $useTtdPemohon = ($templateSettings['use_ttd_pemohon'] ?? false) && filled($ttdPemohonBase64 ?? null);
     @endphp
 
     @if ($useKop)
@@ -265,7 +266,48 @@
         </p>
     @endif
 
-    @if ($useTtdKades)
+    @if ($useTtdPemohon)
+        {{-- Tanda tangan pemohon + Kepala Desa berdampingan agar tidak saling menutupi. --}}
+        <table class="ttd-wrap">
+            <tr>
+                <td class="ttd-box" style="width: 50%;">
+                    <div>Pemohon</div>
+                    <div class="ttd-area">
+                        <img src="{{ $ttdPemohonBase64 }}" alt="Tanda Tangan Pemohon" class="ttd-img">
+                    </div>
+                    <div>
+                        <strong><u>{{ $pemohon['nama'] ?? '( ________________________ )' }}</u></strong>
+                    </div>
+                </td>
+                <td class="ttd-box" style="width: 50%;">
+                    @if ($useTtdKades)
+                        <div>
+                            {{ $identitas['nama_desa'] ?? 'Desa Contoh' }},
+                            {{ ($surat->tanggal_terbit ?? now())->translatedFormat('d F Y') }}
+                        </div>
+                        <div>Kepala {{ $identitas['nama_desa'] ?? 'Desa' }}</div>
+                        <div class="ttd-area">
+                            @if (! empty($ttdBase64))
+                                <img src="{{ $ttdBase64 }}" alt="Tanda Tangan Kepala Desa" class="ttd-img">
+                            @endif
+                        </div>
+                        <div>
+                            <strong><u>{{ $namaKades ?: '( ________________________ )' }}</u></strong>
+                        </div>
+                    @endif
+                </td>
+            </tr>
+        </table>
+
+        @if (! empty($qrSvgBase64))
+            <div style="margin-top: 10px;">
+                <img src="{{ $qrSvgBase64 }}" alt="QR Verifikasi" class="qr-img">
+                <div style="font-size: 7.5pt; color: #4b5563; font-family: DejaVu Sans, sans-serif;">
+                    Pindai QR untuk verifikasi keaslian dokumen
+                </div>
+            </div>
+        @endif
+    @elseif ($useTtdKades)
         <table class="ttd-wrap">
             <tr>
                 <td class="ttd-spacer">

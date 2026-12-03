@@ -58,13 +58,13 @@
                         <p class="font-heading text-[28px] font-extrabold tracking-tightest tabular-nums text-ink mt-1">{{ number_format($laporanSelesai) }}</p>
                     </div>
 
-                    <div class="sm:col-span-2 rounded-2xl bg-primary-softer/90 ring-1 ring-primary/[0.08] p-5 flex items-center justify-between gap-4">
-                        <div>
+                    <div class="sm:col-span-2 rounded-2xl bg-primary-softer/90 ring-1 ring-primary/[0.08] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                        <div class="min-w-0">
                             <p class="uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">AKSES LAYANAN</p>
                             <h3 class="font-heading text-sm font-bold text-ink mt-0.5">Layanan Warga & Surat Digital</h3>
                             <p class="text-xs text-ink-soft mt-0.5">Masuk dengan akun warga atau Google OAuth.</p>
                         </div>
-                        <x-button :href="route('login')" variant="primary" size="sm" iconEnd="arrow-right">
+                        <x-button :href="route('login')" variant="primary" size="sm" iconEnd="arrow-right" class="w-full sm:w-auto shrink-0">
                             Masuk
                         </x-button>
                     </div>

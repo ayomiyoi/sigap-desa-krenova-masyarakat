@@ -5,7 +5,7 @@
                 <i data-lucide="search" class="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari fasilitas desa..." class="w-full h-10 pl-10 pr-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/30">
             </div>
-            <select wire:model.live="kategoriFilter" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <select wire:model.live="kategoriFilter" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua Kategori</option>
                 <option value="pendidikan">Pendidikan</option>
                 <option value="kesehatan">Kesehatan</option>
@@ -15,7 +15,7 @@
             </select>
         </div>
 
-        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus">
+        <x-button type="button" wire:click="openCreateModal" variant="primary" size="md" icon="plus" class="w-full sm:w-auto">
             Tambah Fasilitas
         </x-button>
     </div>
@@ -55,6 +55,28 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="md:hidden divide-y divide-primary/[0.06]">
+                @foreach ($fasilitas as $item)
+                    <div wire:key="fasilitas-card-{{ $item->id }}" class="p-4 space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-sm text-ink">{{ $item->nama }}</p>
+                                <p class="text-xs text-ink-soft mt-0.5">{{ $item->alamat ?? '-' }}</p>
+                            </div>
+                            <x-badge tone="primary">{{ ucfirst($item->kategori) }}</x-badge>
+                        </div>
+                        <p class="font-mono text-xs text-ink-soft tabular-nums">
+                            {{ ($item->latitude && $item->longitude) ? "{$item->latitude}, {$item->longitude}" : 'Koordinat belum diisi' }}
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <x-button type="button" wire:click="openEditModal({{ $item->id }})" variant="outline" size="sm" icon="pencil" class="flex-1">Edit</x-button>
+                            <x-button type="button" wire:click="confirmDelete({{ $item->id }})" variant="ghost" size="sm" class="text-danger hover:bg-danger/10">Hapus</x-button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
             @if ($fasilitas->hasPages())
                 <div class="px-6 py-4 border-t border-primary/[0.06]">{{ $fasilitas->links() }}</div>
             @endif

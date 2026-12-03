@@ -21,28 +21,34 @@
 
         <x-card title="Daftar Laporan" subtitle="Laporan milik akun Anda">
             <form method="GET" action="{{ route('masyarakat.laporan-saya.index') }}" class="flex flex-wrap items-end gap-3 mb-5">
-                <x-select label="Status Laporan" name="status">
-                    <option value="">Semua Status</option>
-                    @foreach ($statuses as $status)
-                        <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
-                    @endforeach
-                </x-select>
+                <div class="w-full sm:w-52">
+                    <x-select label="Status Laporan" name="status">
+                        <option value="">Semua Status</option>
+                        @foreach ($statuses as $status)
+                            <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
 
-                <x-select label="Kategori Laporan" name="kategori_id">
-                    <option value="">Semua Kategori</option>
-                    @foreach ($kategoriList as $kategori)
-                        <option value="{{ $kategori->id }}" @selected((string) request('kategori_id') === (string) $kategori->id)>{{ $kategori->nama }}</option>
-                    @endforeach
-                </x-select>
+                <div class="w-full sm:w-52">
+                    <x-select label="Kategori Laporan" name="kategori_id">
+                        <option value="">Semua Kategori</option>
+                        @foreach ($kategoriList as $kategori)
+                            <option value="{{ $kategori->id }}" @selected((string) request('kategori_id') === (string) $kategori->id)>{{ $kategori->nama }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
 
-                <div class="min-w-[220px] flex-1">
+                <div class="w-full sm:min-w-[220px] sm:flex-1">
                     <x-input label="Cari Laporan" name="q" :value="request('q')" placeholder="Nomor tiket, judul, atau kata kunci" />
                 </div>
 
-                <x-button type="submit" variant="primary" size="md" icon="search">Filter</x-button>
-                @if (request()->hasAny(['status', 'kategori_id', 'q']))
-                    <x-button :href="route('masyarakat.laporan-saya.index')" :navigate="true" variant="ghost" size="md" icon="rotate-ccw">Reset</x-button>
-                @endif
+                <div class="flex w-full items-center gap-2 sm:w-auto">
+                    <x-button type="submit" variant="primary" size="md" icon="search" class="flex-1 sm:flex-none">Filter</x-button>
+                    @if (request()->hasAny(['status', 'kategori_id', 'q']))
+                        <x-button :href="route('masyarakat.laporan-saya.index')" :navigate="true" variant="ghost" size="md" icon="rotate-ccw" class="flex-1 sm:flex-none">Reset</x-button>
+                    @endif
+                </div>
             </form>
 
             @forelse ($laporanList as $laporan)

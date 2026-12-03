@@ -7,35 +7,35 @@
 @section('content')
     <div class="space-y-5" data-gsap="fade-up">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <form method="GET" action="{{ route('admin.surat.index') }}" class="flex flex-wrap items-center gap-2.5">
-                <select name="status" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <form method="GET" action="{{ route('admin.surat.index') }}" class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                <select name="status" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                     <option value="">Semua Status</option>
                     @foreach ($statuses as $st)
                         <option value="{{ $st->value }}" @selected(request('status') === $st->value)>{{ $st->label() }}</option>
                     @endforeach
                 </select>
 
-                <select name="jenis_surat_id" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+                <select name="jenis_surat_id" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                     <option value="">Semua Jenis Surat</option>
                     @foreach ($jenisList as $j)
                         <option value="{{ $j->id }}" @selected((string) request('jenis_surat_id') === (string) $j->id)>{{ $j->nama }}</option>
                     @endforeach
                 </select>
 
-                <select name="rt_id" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+                <select name="rt_id" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                     <option value="">Semua RT</option>
                     @foreach ($rtList as $rt)
                         <option value="{{ $rt->id }}" @selected((string) request('rt_id') === (string) $rt->id)>{{ $rt->nama }}</option>
                     @endforeach
                 </select>
 
-                <x-button type="submit" variant="secondary" size="md" icon="filter">Filter</x-button>
+                <x-button type="submit" variant="secondary" size="md" icon="filter" class="w-full sm:w-auto">Filter</x-button>
                 @if (request()->hasAny(['status', 'jenis_surat_id', 'rt_id']))
-                    <x-button :href="route('admin.surat.index')" :navigate="true" variant="ghost" size="md">Reset</x-button>
+                    <x-button :href="route('admin.surat.index')" :navigate="true" variant="ghost" size="md" class="w-full sm:w-auto">Reset</x-button>
                 @endif
             </form>
 
-            <x-button :href="route('admin.jenis-surat.index')" :navigate="true" variant="outline" size="md" icon="file-cog">
+            <x-button :href="route('admin.jenis-surat.index')" :navigate="true" variant="outline" size="md" icon="file-cog" class="w-full lg:w-auto">
                 Kelola Jenis &amp; Template Surat
             </x-button>
         </div>
@@ -48,7 +48,7 @@
                     description="Pengajuan surat warga dan arsip dokumen PDF terbit akan tampil di daftar ini."
                 />
             @else
-                <div class="hidden md:block overflow-x-auto">
+                <div class="table-scroll hidden xl:block overflow-x-auto" tabindex="0" role="region" aria-label="Tabel arsip surat, geser horizontal untuk melihat kolom lainnya">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -90,7 +90,7 @@
                     </table>
                 </div>
 
-                <div class="md:hidden divide-y divide-primary/[0.06]">
+                <div class="xl:hidden divide-y divide-primary/[0.06]">
                     @foreach ($surat as $item)
                         <div class="p-4 space-y-2.5">
                             <div class="flex items-start justify-between gap-2">

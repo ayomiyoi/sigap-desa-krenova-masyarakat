@@ -15,6 +15,17 @@ use Illuminate\View\View;
 class PetaController extends Controller
 {
     /**
+     * Status dengan marker hijau yang hanya ditampilkan maksimal 48 jam sejak laporan dibuat.
+     *
+     * @var array<int, string>
+     */
+    private const GREEN_MARKER_STATUSES = [
+        LaporanStatus::DIVERIFIKASI_RT->value,
+        LaporanStatus::SELESAI_RT->value,
+        LaporanStatus::DIVALIDASI_KADES->value,
+    ];
+
+    /**
      * FR-PETA-01 s.d. FR-PETA-05 — Halaman Peta Sebaran Laporan untuk Warga.
      */
     public function index(Request $request): View
@@ -64,7 +75,12 @@ class PetaController extends Controller
         $query = Laporan::query()
             ->with(['kategori', 'rt'])
             ->whereNotNull('latitude')
-            ->whereNotNull('longitude');
+            ->whereNotNull('longitude')
+            // FR-13 — marker hijau kedaluwarsa dari peta setelah 48 jam (data laporan tetap tersimpan).
+            ->where(function ($greenQuery): void {
+                $greenQuery->whereNotIn('status', self::GREEN_MARKER_STATUSES)
+                    ->orWhere('created_at', '>', now()->subHours(48));
+            });
 
         if ($scope === 'saya') {
             $query->where('user_id', $userId);

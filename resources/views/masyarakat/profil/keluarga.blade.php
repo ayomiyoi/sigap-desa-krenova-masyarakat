@@ -87,7 +87,7 @@
                                     <span>Edit</span>
                                 </button>
 
-                                <form method="POST" action="{{ route('masyarakat.profil.keluarga.destroy', $anggota) }}">
+                                <form method="POST" action="{{ route('masyarakat.profil.keluarga.destroy', $anggota) }}" onsubmit="return confirm('Hapus anggota keluarga ini dari kartu keluarga?')">
                                     @csrf
                                     @method('DELETE')
                                     <x-button type="submit" variant="ghost" size="sm" icon="trash-2" class="text-danger hover:bg-danger/10 hover:text-danger" aria-label="Hapus anggota">

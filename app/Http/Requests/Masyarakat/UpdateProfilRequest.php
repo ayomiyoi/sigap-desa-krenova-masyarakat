@@ -4,6 +4,7 @@ namespace App\Http\Requests\Masyarakat;
 
 use App\Enums\RoleName;
 use App\Models\Warga;
+use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,6 +13,19 @@ class UpdateProfilRequest extends FormRequest
     public function authorize(): bool
     {
         return ($this->user()?->hasRole(RoleName::MASYARAKAT->value) ?? false);
+    }
+
+    /**
+     * Normalisasi nomor telepon ke format internasional sebelum divalidasi.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('no_hp')) {
+            $raw = (string) $this->input('no_hp');
+            $normalized = PhoneNumber::normalize($raw);
+            // Nomor tidak valid dipertahankan agar aturan regex menampilkan pesan kesalahan.
+            $this->merge(['no_hp' => $normalized !== '' ? $normalized : $raw]);
+        }
     }
 
     /**
@@ -28,7 +42,7 @@ class UpdateProfilRequest extends FormRequest
             // FR-PRO-01 — Data akun & kontak
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+            'no_hp' => ['nullable', 'string', 'max:16', 'regex:/^\+[1-9][0-9]{6,14}$/'],
 
             // FR-PRO-01 — Data diri (NIK 16 digit & unik)
             'nik' => [
@@ -72,6 +86,7 @@ class UpdateProfilRequest extends FormRequest
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
             'status_keluarga.required' => 'Status perkawinan wajib dipilih.',
+            'no_hp.regex' => 'Format nomor telepon tidak valid. Pilih kode negara lalu masukkan nomor tanpa awalan 0.',
         ];
     }
 }

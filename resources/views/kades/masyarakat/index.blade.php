@@ -41,7 +41,7 @@
 
         {{-- Filter Search Nama & RT --}}
         <form method="GET" action="{{ route('kades.masyarakat.index') }}" class="flex flex-wrap items-center gap-2.5">
-            <div class="relative flex-1 max-w-sm">
+            <div class="relative w-full sm:flex-1 sm:max-w-sm">
                 <i data-lucide="search" class="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input
                     type="search"
@@ -52,16 +52,16 @@
                 >
             </div>
 
-            <select name="rt_id" class="h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink">
+            <select name="rt_id" class="w-full sm:w-auto h-10 px-4 rounded-full bg-white/85 ring-1 ring-primary/[0.12] shadow-soft text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="">Semua Wilayah RT</option>
                 @foreach ($rtStats as $rt)
                     <option value="{{ $rt->id }}" @selected($rtId === $rt->id)>{{ $rt->nama }} ({{ $rt->warga_count }})</option>
                 @endforeach
             </select>
 
-            <x-button type="submit" variant="secondary" size="md" icon="filter">Tampilkan</x-button>
+            <x-button type="submit" variant="secondary" size="md" icon="filter" class="w-full sm:w-auto">Tampilkan</x-button>
             @if ($search !== '' || $rtId !== null)
-                <x-button :href="route('kades.masyarakat.index')" :navigate="true" variant="ghost" size="md">Reset</x-button>
+                <x-button :href="route('kades.masyarakat.index')" :navigate="true" variant="ghost" size="md" class="w-full sm:w-auto">Reset</x-button>
             @endif
         </form>
 
@@ -70,7 +70,7 @@
             @if ($warga->isEmpty())
                 <x-empty-state icon="users" title="Data warga tidak ditemukan" description="Ubah kata kunci pencarian atau pilihan wilayah RT." />
             @else
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -108,6 +108,37 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <div class="md:hidden divide-y divide-primary/[0.06]">
+                    @foreach ($warga as $item)
+                        <div class="p-4 space-y-2.5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-sm text-ink">{{ $item->nama_lengkap }}</p>
+                                    <p class="text-xs text-ink-soft mt-0.5">{{ $item->tempat_lahir ?? '-' }}, {{ $item->tanggal_lahir?->format('d M Y') }}</p>
+                                </div>
+                                <x-badge :tone="$item->status_kependudukan === 'aktif' ? 'success' : 'neutral'">
+                                    {{ ucfirst($item->status_kependudukan) }}
+                                </x-badge>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                                <span class="font-mono tabular-nums">{{ $item->masked_nik }}</span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span>{{ $item->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span>{{ $item->pekerjaan ?? '-' }}</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="text-xs font-medium text-ink">{{ $item->rt?->nama ?? 'RT belum diisi' }}</span>
+                                <x-button :href="route('kades.masyarakat.show', $item)" :navigate="true" variant="outline" size="sm" icon="eye">
+                                    Detail
+                                </x-button>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 @if ($warga->hasPages())

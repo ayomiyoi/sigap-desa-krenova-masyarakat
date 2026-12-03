@@ -11,9 +11,9 @@
                 Jadwal otomatis: <strong class="text-ink">Harian (`backup:run` &amp; `backup:clean`)</strong> pada disk privat <code class="font-mono text-primary">backups</code>.
             </div>
 
-            <form method="POST" action="{{ route('admin.backup.run') }}">
+            <form method="POST" action="{{ route('admin.backup.run') }}" class="w-full sm:w-auto">
                 @csrf
-                <x-button type="submit" variant="primary" size="md" icon="hard-drive-download">
+                <x-button type="submit" variant="primary" size="md" icon="hard-drive-download" class="w-full sm:w-auto">
                     Jalankan Backup Sekarang
                 </x-button>
             </form>
@@ -23,7 +23,7 @@
             @if ($files->isEmpty())
                 <x-empty-state icon="archive" title="Belum ada arsip backup" description="Klik 'Jalankan Backup Sekarang' untuk membuat cadangan database dan berkas." />
             @else
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-primary-softer/70 border-b border-primary/[0.06] uppercase tracking-[0.08em] text-[10.5px] font-bold text-primary/60">
@@ -59,6 +59,33 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <div class="md:hidden divide-y divide-primary/[0.06]">
+                    @foreach ($files as $file)
+                        <div class="p-4 space-y-2">
+                            <p class="font-mono text-xs font-semibold text-ink break-all">{{ $file['path'] }}</p>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                                <span class="tabular-nums">{{ number_format($file['size'] / 1024, 1) }} KB</span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span class="tabular-nums">{{ date('d M Y H:i:s', $file['last_modified']) }}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <x-button :href="route('admin.backup.download', ['file' => $file['path']])" variant="outline" size="sm" icon="download" class="flex-1">
+                                    Unduh
+                                </x-button>
+                                <x-button
+                                    type="button"
+                                    @click="deleteAction = '{{ route('admin.backup.destroy', ['file' => $file['path']]) }}'; $dispatch('open-modal', 'confirm-delete-backup')"
+                                    variant="ghost"
+                                    size="sm"
+                                    class="text-danger hover:bg-danger/10"
+                                >
+                                    Hapus
+                                </x-button>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             @endif
         </x-card>

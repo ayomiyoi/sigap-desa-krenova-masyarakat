@@ -55,4 +55,24 @@
     [x-cloak] {
         display: none !important;
     }
+
+    /* Kunci scroll halaman saat modal terbuka tanpa bergantung pada state Alpine. */
+    body:has([data-modal-open]) {
+        overflow: hidden;
+    }
+}
+
+@layer components {
+    /* Area tabel lebar: scrollbar tipis agar kolom yang terpotong tetap terlihat bisa digeser. */
+    .table-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(27, 94, 59, 0.28) transparent;
+        overscroll-behavior-x: contain;
+    }
+
+    .table-scroll:focus-visible {
+        outline: 2px solid rgba(27, 94, 59, 0.45);
+        outline-offset: 2px;
+        border-radius: 0.5rem;
+    }
 }
